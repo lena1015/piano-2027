@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Percorso di crescita 2027</title>
+<style>
+:root{--bg:#eef3f0;--card:#fff;--fg:#14241d;--mut:#5b6d64;--line:#d3ded8;--acc:#0b7a4b;--on:#fff;--bad:#b3362b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1713;--card:#17231d;--fg:#e6efea;--mut:#98aba1;--line:#2a3a32;--acc:#43c488;--on:#08130e;--bad:#ff8a7a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:18px 16px 48px}
+h1{font-size:26px;margin:0}h2{font-size:19px;margin:24px 0 8px}h3{font-size:15px;margin:14px 0 2px;color:var(--acc)}
+.mut{color:var(--mut);font-size:14px}.big{font-size:42px;font-weight:700}
+nav,.modes{display:flex;gap:6px;margin:12px 0}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:1}
+nav button,.modes button{flex:1;padding:10px 2px;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
+button{cursor:pointer}button[aria-pressed=true],.go{background:var(--acc);color:var(--on);font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row>span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.row>small{width:92px;flex:none;color:var(--mut)}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.wk{display:flex;gap:5px}.wk label{display:grid;justify-items:center;font-size:11px;color:var(--mut)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.days{display:flex;gap:5px;overflow-x:auto;padding:8px 0}.days button{flex:none;width:44px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0}.full{grid-column:1/-1}
+textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{padding:4px 9px}
+</style>
+</head>
+<body>
+<main>
+<h1>Percorso di crescita 2027</h1>
+<div class="mut">Dicembre 2026 – Settembre 2027</div>
+<nav id="nav"></nav>
+<div id="app"></div>
+<h2>Copia di sicurezza</h2>
+<div class="modes"><button id="exp">Esporta dati</button><button id="imp">Importa dati</button></div>
+<input id="file" type="file" accept=".json" hidden>
+</main>
+<script>
+const DEP={S:'Scuola e TOLC',I:'Inglese B2',A:'AI',F:'Finanza',L:'Lettura',C:'Corpo e sport',V:'Autonomia e lavoro'};
+const Z='Zero telefono primi 15 min al risveglio';
+const AIW=['Formula 7+3 per 5 giorni: 7 min di prova, 3 righe di appunti','Libreria prompt: salvare o migliorare 1 prompt','AI tutor: 1 interrogazione simulata (scuola, B2 o TOLC)',"Controllare 1 risposta dell'AI su libro o fonte affidabile"];
+const SW=['Aggiornare registro verifiche, voti e compiti (domenica)','Ripassare gli argomenti segnati prima di ogni verifica'];
+// d = giornalieri, w = settimanali, m = mensili. Il numero 1 finale in d indica: [testo, dal giorno, al giorno]
+const M=[
+{k:'2026-12',n:'Dicembre 2026',s:'3 fasi: scuola, vacanze, sbarra e B2',
+ d:[[Z,7,21],["3 serie piegamenti + 2x45'' plank",7,21],['Allenamento calcio (o 20 min tecnica)',7,21],['90-120 min studio (media ≥ 8)',7,21],['1 episodio di educazione finanziaria',7,21],['Podcast 10 min B2 (scheda lampo)',7,21],['20 min lettura romanzi (+ Doc Google)',7,21],['Niente bibite gassate',7,21],
+ ['Fare compiti delle vacanze',22,24],['Piegamenti mattutini + core',22,24],['10 min Video & Appunti AI (prompt & Claude)',22,24],['50 pagine de "Il giro del mondo in 80 giorni"',22,24],
+ ['Sbarra + piegamenti 4x/sett. (negative lente)',25,31],['2x/sett. corsa leggera / scatti brevi',25,31],['30-40 min libro B2 (1 unità/giorno)',25,31],['20-30 min lettura Atomic Habits',25,31],['20 min libro AI biblioteca + 10 min video AI',25,31],['15 min Educazione Finanziaria',25,31]],
+ w:[['S',"Chiudere verifiche di dicembre verso l'8"],['C','Stop bibite gassate'],['F','Tracciare entrate/uscite'],['V','Mettere 5-10 oggetti su Vinted/Subito (con genitori)']],
+ m:[['C','Sbarra installata e routine avviata'],['I','Prime 6-7 unità B2 completate'],['L','Primi capitoli Atomic Habits e libro AI letti'],['L','Biblioteca: restituire libri e prendere libro AI'],['A','Chiedere 5 domande sul libro AI e verificarne 2']]},
+{k:'2027-01',n:'Gennaio 2027',s:"Ritmo sbarra, media dell'8, AI e finanza",
+ d:[Z,'Sbarra + piegamenti 4x/sett.','Calcio + 10 min stretching','2h studio scolastico (media ≥ 8)','25-30 min libro B2 + 1 podcast 10 min','10 min Video & Appunti AI (Claude)','20 min lettura serale (+ Doc Google)','Gaming max 60 min post-doveri'],
+ w:[['L','Proseguire libro AI biblioteca'],['I','1 Writing B2 con prompt esaminatore + 2 min Speaking'],['F','20 min Finanza (inflazione) + check 60/20/20'],['S','1h weekend su 3 facoltà universitarie e TOLC']],
+ m:[['S','Pagella di metà anno con media ≥ 8'],['I','15 unità totali libro B2 completate'],['C','Prima trazione completa pulita (o +30% rip.)'],['L','Metà libro AI completata'],['A','Writing B2: correzione AI e lista dei 3 errori ricorrenti']]},
+{k:'2027-02',n:'Febbraio 2027',s:'Accelerazione B2, interesse composto e prompting',
+ d:[Z,'Sbarra + piegamenti + core','Allenamento calcio','2h studio scolastico','30 min libro B2 (Use of English)','10 min Video & Appunti AI (Prompting)','20 min lettura (+ Graded Reader B1/B2)'],
+ w:[['L','Finire libro AI e riportare appunti su Doc Google'],['I','1 sessione Speaking vocale con AI'],['F','20 min Finanza (interesse composto & asset)'],['V','Cucinare 1 piatto sano in autonomia']],
+ m:[['C','Raddoppiare trazioni consecutive vs Natale'],['I','25+ unità B2 completate'],['F','150-250 € nel Fondo Intoccabile'],['A',"Simulare l'interesse composto su Fogli Google con l'AI"]]},
+{k:'2027-03',n:'Marzo 2027',s:'Grease the Groove, pre-18 anni, AI e budget',
+ d:[Z,'Grease the Groove alla sbarra','Allenamento calcio','2h studio scolastico','30 min libro B2 + scheda podcast','10 min Video & Appunti AI','20 min lettura serale'],
+ w:[['S','Esplorare impatto AI su facoltà + quiz TOLC'],['F','20 min Finanza (conti under 30, carte, costi)'],['I','1 simulazione Reading/Listening B2']],
+ m:[['V','Scegliere conto gratuito da aprire ad aprile'],['V','Bozza CV/messaggio per camp estivi'],['L','Completare 1 romanzo sul Doc Google'],['F','Fondo Intoccabile verso 250-350 €'],['A','Trasformare un PDF di appunti in un quiz stile TOLC']]},
+{k:'2027-04',n:'Aprile 2027',s:'15 aprile: 18 anni. Simulazioni B2, SPID e conto',
+ d:[Z,'Sbarra / piegamenti / calcio','2h studio scolastico','30 min simulazioni cronometrate B2','10 min Video & Appunti AI (automazioni)','20 min lettura serale','Tracciamento spese & 60/20/20'],
+ w:[['V','Rifinare CV e colloqui lavori estivi con AI'],['F','20 min Finanza (buste paga, tasse, occasionali)']],
+ m:[['V','Aprire conto corrente gratuito'],['V','Attivare SPID'],['V','Inviare disponibilità camp estivi/lavori'],['I','Simulazioni B2 sopra soglia sicurezza'],['A','Migliorare la bozza del CV e provare 1 colloquio simulato']]},
+{k:'2027-05',n:'Maggio 2027',s:'Certificazione B2, chiusura 4ª e basi investimento',
+ d:[Z,'Mantenimento sbarra + piegamenti + calcio','2-2,5h studio verifiche finali','Ripasso leggero B2 (vocaboli/phrasal verbs)','10 min Video & Appunti AI','20 min lettura serale'],
+ w:[['I','AI come tutor pre-verifica + 1 Speaking B2'],['F','20 min Finanza (azioni, obbligazioni, ETF teoria)'],['V','Confermare lavoro estivo / camp calcio']],
+ m:[['I','Certificazione ufficiale Inglese B2'],['S','Chiudere 4ª superiore con media ≥ 8'],['S','Primi quiz diagnostici TOLC'],['F','Fondo Intoccabile a 350-450 €'],['A','Ripasso orale di 2 materie con AI come interrogatore']]},
+{k:'2027-06',n:'Giugno 2027',s:'Estate di vantaggio, cassa e AI pratica',
+ d:['Sveglia entro le 8:30','90 min preparazione TOLC','45 min sbarra avanzata / conditioning','Turno lavoro estivo / camp calcio','10 min Video & Appunti AI (TOLC/progetti)','20 min lettura serale','Gaming 21:30-22:30'],
+ w:[['A','Elements of AI + analisi errori TOLC con AI'],['F','20 min Finanza (primo incasso + 60/20/20)']],
+ m:[['F','Incassare primi 250-400 € estivi'],['S','Primo giro teoria TOLC completato'],['L','Aggiornare Doc Google con 1 nuovo libro'],['A',"Analizzare gli errori TOLC in un Foglio con l'AI"]]},
+{k:'2027-07',n:'Luglio 2027',s:'Picco lavorativo e simulazioni',
+ d:['Sveglia entro le 8:30','90 min TOLC + C1 passivo','Allenamento atletico / sbarra','Lavoro estivo / camp / ripetizioni B2','10 min Video & Appunti AI','2L acqua e 8h sonno'],
+ w:[['S','2 simulazioni complete TOLC cronometrate'],['A','Schede errori TOLC con AI + Elements of AI'],['F','20 min Finanza (fondo emergenza & tracking)']],
+ m:[['S','Superare stabilmente punteggi minimi TOLC'],['F','Accumulare altri 300-450 € netti'],['C','Forza alla sbarra ai massimi livelli'],['A','Creare schede di ripasso dai tuoi 10 errori più frequenti']]},
+{k:'2027-08',n:'Agosto 2027',s:'Forma atletica, cuscinetto e riposo',
+ d:['Corsa / scatti / sbarra per ritiro calcio','60 min ripasso leggero TOLC & lettura ENG','10 min Video & Appunti AI (leggero/pausa)','Lavoro estivo o vacanza'],
+ w:[['A',"Rivedere appunti e prompt AI dell'anno"],['F','20 min Finanza (bilancio estivo, conto deposito vs PAC ETF)']],
+ m:[['C','Rientrare al ritiro calcistico al top'],['F','600-1000 € guadagnati in estate'],['F','Cuscinetto totale verso 1000-1400 €'],['A','Riordinare la libreria prompt: tenere i 15 migliori']]},
+{k:'2027-09',n:'Settembre 2027',s:'Ingresso in 5ª da indipendente',
+ d:[Z,'Scuola + calcio + sbarra/piegamenti','2h studio strategico (media ≥ 8)','10 min Video & Appunti AI (Maturità)','20 min lettura serale + inglese','Gaming post-doveri'],
+ w:[['A','Collegamenti orale Maturità con AI'],['F','15 min Finanza (60/20/20 & obiettivo 5ª)'],['S','1 simulazione TOLC ogni 7-10 gg']],
+ m:[['V','Certificazione B2 + 18 anni gestiti (conto/SPID)'],['A','Archivio AI costruito giorno per giorno'],['F','1000-1400 € risparmiati & media ≥ 8'],['A',"Fare una mappa di collegamenti per l'orale di Maturità"]]}
+];
+M.forEach((m,i)=>{AIW.forEach(t=>m.w.push(['A',t]));if(i<6||i===9)SW.forEach(t=>m.w.push(['S',t]))});
+
+const XMAS=[['23/12','Storia: ultime 2 lezioni, prima parte (45 min) + Chimica: primo blocco di esercizi (45 min)'],['24/12','Mattina: Filosofia, penultima lezione (45 min)'],['25/12','Riposo'],['26/12','Chimica: esercizi (45 min) + Matematica: regole delle potenze (30 min) + Biologia pag. 1–5'],['27/12','Storia: seconda lezione (45 min) + Fisica: proprietà dei vettori (45 min) + Biologia pag. 6–10'],['28/12','Filosofia: ultima lezione (45 min) + finire Chimica (45 min) + Biologia pag. 11–15'],['29/12','Matematica: esercizi sulle potenze (40 min) + Fisica: argomenti nuovi (45 min) + Biologia pag. 16–20'],['30/12','Informatica: argomento più difficile (40 min) + Fisica: esercizi sui vettori (30 min) + Biologia pag. 21–24'],['31/12','Leggero, 30 min: controllare che Chimica sia completa'],['01/01','Riposo'],['02/01','Storia e Filosofia: ripasso con schema di 1 pagina (60 min) + Biologia pag. 25–28'],['03/01','Matematica (30 min) + Informatica (30 min) + Biologia pag. 29–32'],['04/01','Storia e Filosofia: interrogazione simulata con AI (45 min) + Fisica: argomenti nuovi (30 min) + Biologia pag. 33–36'],['05/01','Mini test di Matematica e Fisica senza appunti (45 min) + Biologia pag. 37–40'],['06/01','Storia e Filosofia: ripetere ad alta voce (45 min) + ripasso veloce di Biologia']];
+
+const DAY={
+scuola:[['Risveglio','Niente telefono per 15 min, poi piegamenti e plank'],['Mattina','Lezioni: segna subito compiti e date'],['14:30–15:00','Pranzo e pausa'],['15:00–17:00','Scuola: 2 blocchi da 50 min, prima la materia più debole'],['17:00–19:00','Calcio o sbarra (vedi settimana)'],['19:00–19:30','B2: libro 20 min + podcast 10 min'],['21:00–21:10','AI: formula 7+3'],['21:10–21:30','Lettura, telefono lontano'],['21:30–22:15','Gaming, solo a doveri finiti'],['22:30','A letto']],
+vacanze:[['Risveglio','Niente telefono per 15 min, poi piegamenti o sbarra'],['9:30–11:30','Scuola: blocco del piano di Natale'],['11:30–12:10','B2: 1 unità del libro'],['15:00–15:45','Biologia o materia debole'],['16:00–18:00','Amici, uscite, famiglia'],['18:00–18:30','Lettura: libro del momento'],['18:30–18:45','Finanza: segna le spese e leggi una cosa nuova'],['18:45–18:55','AI: formula 7+3'],['21:00–22:30','Gaming max 90 min'],['23:00','A letto']],
+estate:[['Entro 8:30','Sveglia e movimento'],['9:30–11:00','90 min TOLC'],['Turno',"Lavoro o camp, poi segna l'incasso"],['17:00–17:45','Sbarra o corsa'],['18:00–18:20','Lettura, anche in inglese'],['18:20–18:30','AI: formula 7+3'],['Sera','Tempo libero; gaming 21:30–22:30'],['23:00','A letto']]};
+const WEEK=[['Lunedì','Sbarra · Priorità: materia più debole'],['Martedì','Calcio · Priorità: verifica più vicina'],['Mercoledì','Sbarra · Priorità: B2 writing'],['Giovedì','Calcio · Priorità: verifica più vicina'],['Venerdì','Sbarra · Priorità: chiudere i compiti · Sera libera'],['Sabato','Sbarra · Priorità: ripasso 1 ora · Uscita'],['Domenica','Riposo · Check settimanale e piano dei prossimi 7 giorni']];
+const CHECK=['Verifiche e compiti scritti nella scheda Scuola','Voti aggiornati e materia da recuperare scelta','Spese segnate e 3 buste controllate','Sbarra e calcio incastrati nei giorni giusti','1 prompt salvato o migliorato','3 priorità scelte per la prossima settimana'];
+const MILE=[['2027-01-07','Rientro a scuola (data presunta)'],['2027-04-15','18 anni: conto e SPID'],['2027-05-31','Traguardo: certificazione B2 e media ≥ 8']];
+const PROMPT=`RUOLO: sei il mio tutor esigente e paziente.
+OBIETTIVO: farmi capire e ricordare [ARGOMENTO], non fare il lavoro al posto mio.
+CONTESTO: frequento la 4ª superiore, punto alla media 8. Il mio materiale: [INCOLLA APPUNTI]. Scadenza: [DATA].
+FORMATO: 1) Fammi 3 domande per vedere cosa so già. 2) Spiega solo i punti che sbaglio, con un esempio. 3) Interrogami con 5 domande, una alla volta, aspettando la mia risposta. 4) Se sbaglio dammi prima un indizio, non la soluzione. 5) Chiudi con voto da 1 a 10, 2 lacune e cosa ripassare domani.
+Usa solo il mio materiale; se aggiungi altro, dillo chiaramente.`;
+
+function seed(){
+ const t={},on=(i,a)=>a.forEach(x=>t['2026-12.d'+i+'.'+x]=true),all=[...Array(15)].map((_,i)=>i+7);
+ on(0,all);on(1,all);on(2,[7,9,10,12,14,15,16,17,19,21]);on(3,[7,8,10,14,15,17,20]);on(4,[7,11,15,16,18,19,21]);on(5,[11,12,15,16,18,19,21]);on(6,[7,11,12,13,14,15,16,17,18,19,20,21]);on(7,all);on(9,[22]);
+ [1,2,3,4].forEach(w=>{t['2026-12.w0.'+w]=true;t['2026-12.w1.'+w]=true});t['2026-12.w2.3']=true;
+ const tx=[['2026-12-01','Soldi ricevuti dal papà per scuola','Entrate',105,'Carta'],['2026-12-05','Regalo per Bellofatto','Regalo',11,'Contanti'],['2026-12-07','Maglietta SS Deportivo Balbinot','Svago',13.5,'Contanti'],['2026-12-11','Regalo per Andre','Regalo',16,'Carta'],['2026-12-13','KFC','Svago',18.8,'Carta'],['2026-12-17','MC','Svago',20,'Carta'],['2026-12-18','Sushi','Svago',17,'Contanti'],['2026-12-22','Regalo Andre','Regalo',27,'Carta'],['2026-12-22','Parrucchiere','Svago',23,'Contanti']]
+  .map(([d,n,c,i,p])=>({d,n,c,i,p}));
+ const sc=[
+ {k:'v',m:'Storia e Filosofia',t:'Interrogazione: ultime due lezioni (priorità alta)',d:'2027-01-07'},
+ {k:'v',m:'Biologia',t:'Interrogazione a gennaio inoltrato o febbraio: 40 pagine',d:''},
+ {k:'c',m:'Chimica',t:'Finire tutti gli esercizi assegnati',d:'2027-01-06'},
+ {k:'c',m:'Matematica',t:'Ripassare le proprietà delle potenze',d:'2027-01-06'},
+ {k:'c',m:'Fisica',t:'Ripassare i vettori e studiare gli argomenti nuovi',d:'2027-01-06'},
+ {k:'p',m:'Tutor di studio',t:PROMPT,d:''}];
+ return {start:1480,tx,sc,t,week:{}};
+}
+const KEY='percorso2027';let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Salvataggio non riuscito: esporta i dati prima di chiudere.')}}
+const $=id=>document.getElementById(id);
+function el(tag,p,...c){const e=document.createElement(tag);Object.assign(e,p||{});e.append(...c);return e}
+const pad=n=>String(n).padStart(2,'0'),isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const now=new Date(),iso=isoOf(now),wd=(now.getDay()+6)%7;
+const mon=isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()-wd));
+const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'}),num=s=>parseFloat(String(s).replace(',','.'));
+const itd=d=>d?d.split('-').reverse().join('/'):'Senza data';
+let tab='Agenda',mode=null,mi=Math.max(0,M.findIndex(m=>m.k===iso.slice(0,7))),day=now.getDate();
+const box=(...c)=>el('div',{className:'box'},...c),h2=t=>el('h2',{},t),mut=t=>el('div',{className:'mut'},t);
+const row=(a,b,...c)=>el('div',{className:'row'},...(a?[el('small',{},a)]:[]),el('span',{},b),...c);
+function tick(key){const c=el('input',{type:'checkbox',checked:!!S.t[key]});c.onchange=()=>{if(c.checked)S.t[key]=true;else delete S.t[key];save();render()};return c}
+const check=(key,text)=>el('label',{className:'row'},tick(key),el('span',{},text));
+function bar(p){const i=el('i');i.style.width=Math.max(0,Math.min(100,p))+'%';return el('div',{className:'bar'},i)}
+function del(list,x){const b=el('button',{className:'del',textContent:'×'});b.setAttribute('aria-label','Elimina');b.onclick=()=>{if(confirm('Eliminare questa voce?')){list.splice(list.indexOf(x),1);save();render()}};return b}
+function field(tag,label,p,opts){const e=el(tag,p);e.setAttribute('aria-label',label);(opts||[]).forEach(([v,t])=>e.append(el('option',{value:v},t)));return e}
+
+let calMonthIdx = Math.max(0, M.findIndex(m => m.k === iso.slice(0,7)));
+let calDay = iso.slice(0,7) === M[calMonthIdx].k ? now.getDate() : 1;
+if(!S.events) S.events = {};
+if(!S.journal) S.journal = {};
+
+function agenda(){
+ if(!S.deadlines) S.deadlines = [];
+ const m = M[calMonthIdx];
+ const [y, mm] = m.k.split('-').map(Number);
+ const lastDay = new Date(y, mm, 0).getDate();
+ const firstWd = (new Date(y, mm - 1, 1).getDay() + 6) % 7;
+ if(calDay > lastDay) calDay = 1;
+ const dayIso = m.k + '-' + pad(calDay);
+ const dayEvents = S.events[dayIso] || [];
+
+ const sel = field('select', 'Mese agenda', {className:'wide'}, M.map((x,i)=>[i, x.n]));
+ sel.value = calMonthIdx;
+ sel.onchange = () => {
+   calMonthIdx = +sel.value;
+   calDay = M[calMonthIdx].k === iso.slice(0,7) ? now.getDate() : 1;
+   render();
+ };
+
+ const grid = el('div', {style:'display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px'});
+ ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].forEach(lbl => {
+   grid.append(el('div', {className:'mut', style:'text-align:center;font-size:12px;font-weight:700;padding:4px 0'}, lbl));
+ });
+ for(let b = 0; b < firstWd; b++){
+   grid.append(el('div', {}));
+ }
+ for(let d = 1; d <= lastDay; d++){
+   const dIso = m.k + '-' + pad(d);
+   const evCount = (S.events[dIso] || []).length;
+   const hasJ = !!(S.journal[dIso] && S.journal[dIso].trim());
+   const btn = el('button', {
+     style:'padding:6px 2px;display:grid;justify-items:center;gap:2px;font-size:14px',
+     title: dIso
+   }, String(d), el('span', {style:'font-size:10px;line-height:1;opacity:.85'}, (evCount?'•'.repeat(Math.min(evCount,3)):'') + (hasJ?'✎':'')));
+   btn.setAttribute('aria-pressed', d === calDay);
+   btn.onclick = () => { calDay = d; render(); };
+   grid.append(btn);
+ }
+
+ const evTitle = field('input', 'Titolo evento', {placeholder:'Nuovo evento (es. Verifica, Allenamento)', required:true});
+ const evTime = field('input', 'Ora (opzionale)', {placeholder:'es. 16:00'});
+ const evForm = el('form', {style:'padding:8px 0 4px'}, evTitle, evTime, el('button', {className:'go full'}, 'Aggiungi evento al ' + itd(dayIso)));
+ evForm.onsubmit = e => {
+   e.preventDefault();
+   const title = evTitle.value.trim();
+   if(!title) return;
+   if(!S.events[dayIso]) S.events[dayIso] = [];
+   S.events[dayIso].push({id: Date.now() + '_' + Math.random().toString(36).slice(2,6), time: evTime.value.trim(), title});
+   save();
+   render();
+ };
+
+ const evRows = dayEvents.length
+   ? dayEvents.map(ev => {
+       const bDel = el('button', {className:'del', textContent:'×'});
+       bDel.onclick = () => {
+         S.events[dayIso] = S.events[dayIso].filter(x => x.id !== ev.id);
+         save();
+         render();
+       };
+       return row(ev.time || 'Evento', ev.title, bDel);
+     })
+   : [row('', 'Nessun evento per questo giorno.')];
+
+ const jBox = field('textarea', 'Journaling del giorno', {
+   rows: 4,
+   placeholder: 'Scrivi 2-4 righe su come è andata la giornata, cosa hai imparato o cosa migliorare...',
+   value: S.journal[dayIso] || ''
+ });
+ jBox.onchange = () => {
+   S.journal[dayIso] = jBox.value;
+   save();
+ };
+
+ const dlDate = field('input', 'Data scadenza', {type:'date', value:dayIso, required:true});
+ const dlTitle = field('input', 'Descrizione scadenza', {placeholder:'Es. Consegna relazione o verifica', required:true});
+ const dlForm = el('form', {style:'padding:8px 0 4px'}, dlDate, dlTitle, el('button', {className:'go full'}, 'Aggiungi scadenza'));
+ dlForm.onsubmit = e => {
+   e.preventDefault();
+   const title = dlTitle.value.trim();
+   if(!title) return;
+   S.deadlines.push({id: Date.now() + '_' + Math.random().toString(36).slice(2,6), d: dlDate.value, t: title, f: false});
+   save();
+   render();
+ };
+
+ const sortedDeadlines = [...S.deadlines].sort((a,b) => (a.d||'9').localeCompare(b.d||'9'));
+ const dlRows = sortedDeadlines.length
+   ? sortedDeadlines.map(dl => {
+       const cb = field('input', 'Completata', {type:'checkbox', checked:!!dl.f});
+       cb.onchange = () => { dl.f = cb.checked; save(); render(); };
+       const bDel = el('button', {className:'del', textContent:'×'});
+       bDel.onclick = () => {
+         S.deadlines = S.deadlines.filter(x => x.id !== dl.id);
+         save();
+         render();
+       };
+       return row(itd(dl.d), dl.t, cb, bDel);
+     })
+   : [row('', 'Nessuna scadenza inserita.')];
+
+ return [
+   h2(m.n),
+   mut(m.s),
+   sel,
+   box(grid),
+   h2('Eventi · ' + itd(dayIso)),
+   box(...evRows, evForm),
+   h2('Journaling · ' + itd(dayIso)),
+   box(el('div', {style:'padding:10px 0'}, jBox)),
+   h2('Scadenze'),
+   box(...dlRows, dlForm)
+ ];
+}
+function finanze(){
+ const inc=S.tx.filter(x=>x.c==='Entrate').reduce((a,x)=>a+x.i,0),out=cs=>S.tx.filter(x=>cs.includes(x.c)).reduce((a,x)=>a+x.i,0),tot=S.start+inc;
+ const env=[['Fondo intoccabile (60%)',.6,['Fondo']],['Obiettivi e B2 (20%)',.2,['Obiettivi']],['Svago e regali (20%)',.2,['Svago','Regalo']]];
+ const d=field('input','Data',{type:'date',value:iso,required:true}),i=field('input','Importo',{inputMode:'decimal',placeholder:'Importo €',required:true}),n=field('input','Descrizione',{placeholder:'Descrizione',required:true,className:'full'});
+ const c=field('select','Categoria',{},[['Svago','Uscita: Svago'],['Regalo','Uscita: Regalo'],['Obiettivi','Uscita: Obiettivi'],['Fondo','Uscita: Fondo'],['Entrate','Entrata']]),p=field('select','Metodo',{},[['Carta','Carta'],['Contanti','Contanti']]);
+ const f=el('form',{},d,i,n,c,p,el('button',{className:'go full'},'Aggiungi'));
+ f.onsubmit=e=>{e.preventDefault();const v=num(i.value);if(!(v>0))return alert('Inserisci un importo valido.');S.tx.push({d:d.value,n:n.value,c:c.value,i:v,p:p.value});save();render()};
+ const s=field('input','Saldo iniziale',{inputMode:'decimal',value:String(S.start).replace('.',','),className:'wide'});s.onchange=()=>{const v=num(s.value);if(!isNaN(v)){S.start=v;save()}render()};
+ return [h2('Saldo totale'),el('div',{className:'big'},eur(tot-out(['Fondo','Obiettivi','Svago','Regalo']))),mut('Entrate, saldo iniziale incluso: '+eur(tot)),
+ h2('Le 3 buste'),box(...env.map(([t,q,cs])=>{const b=tot*q,r=b-out(cs);return el('div',{style:'padding:10px 0'},el('b',{},t),bar(b?r/b*100:0),el('div',{className:r<0?'neg':'mut'},'Restano '+eur(r)+' su '+eur(b)))})),
+ h2('Nuovo movimento'),box(f),h2('Movimenti'),box(...[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)).map(x=>row(itd(x.d),x.n+'\n'+x.c+' · '+x.p,el('b',{},(x.c==='Entrate'?'+':'−')+eur(x.i)),del(S.tx,x)))),h2('Saldo iniziale'),s];
+}
+function abitudini(){
+ const m=M[mi],[y,mm]=m.k.split('-').map(Number),last=new Date(y,mm,0).getDate(),first=mi===0?7:1;day=Math.min(last,Math.max(first,day));
+ const sel=field('select','Mese',{className:'wide'},M.map((x,i)=>[i,x.n]));sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=M[mi].k===iso.slice(0,7)?now.getDate():1;render()};
+ const days=el('div',{className:'days'});for(let g=first;g<=last;g++){const b=el('button',{},g);b.setAttribute('aria-pressed',g===day);b.onclick=()=>{day=g;render()};days.append(b)}
+ const list=m.d.map((x,i)=>Array.isArray(x)?[i,...x]:[i,x,1,31]).filter(x=>day>=x[2]&&day<=x[3]),done=list.filter(x=>S.t[m.k+'.d'+x[0]+'.'+day]).length;
+ const deps=[];
+ for(const [code,name] of Object.entries(DEP)){
+  const wks=mi===0&&code==='A'?[3,4]:[1,2,3,4],w=m.w.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code),o=m.m.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code);if(!w.length&&!o.length)continue;
+  const keys=[...w.flatMap(x=>wks.map(q=>m.k+'.w'+x[2]+'.'+q)),...o.map(x=>m.k+'.m'+x[2])],pc=Math.round(keys.filter(k=>S.t[k]).length/keys.length*100);
+  const kids=[el('h3',{},name+' · '+pc+'%'),bar(pc)];
+  if(w.length)kids.push(mut('Ogni settimana'),...w.map(x=>row('',x[1],el('div',{className:'wk'},...wks.map(q=>el('label',{},'W'+q,tick(m.k+'.w'+x[2]+'.'+q)))))));
+  if(o.length)kids.push(mut('Nel mese'),...o.map(x=>check(m.k+'.m'+x[2],x[1])));
+  deps.push(box(...kids),el('div',{style:'height:10px'}));
+ }
+ return [h2(m.n),mut(m.s),sel,days,h2('Giorno '+day+': '+done+' su '+list.length),bar(list.length?done/list.length*100:0),box(...list.map(x=>check(m.k+'.d'+x[0]+'.'+day,x[1]))),h2('Obiettivi per reparto'),...deps];
+}
+function scuola(){
+ const g=S.sc.filter(x=>x.k==='g'),avg=a=>a.reduce((s,x)=>s+x.v,0)/a.length,fmt=n=>n.toFixed(2).replace('.',','),subs=[...new Set(g.map(x=>x.m))];
+
+ // Form rapido per voti
+ const vm=field('input','Materia voto',{placeholder:'Materia (es. Matematica)',required:true});
+ const vv=field('input','Voto (1-10)',{placeholder:'Voto (es. 8,5)',inputMode:'decimal',required:true});
+ const vd=field('input','Data voto',{type:'date',value:iso,className:'full'});
+ const vf=el('form',{},vm,vv,vd,el('button',{className:'go full'},'Aggiungi voto'));
+ vf.onsubmit=e=>{
+   e.preventDefault();
+   const val=num(vv.value);
+   if(!(val>=1&&val<=10))return alert('Il voto va da 1 a 10.');
+   S.sc.push({k:'g',m:vm.value.trim(),v:val,t:'',d:vd.value});
+   save();render();
+ };
+
+ // Form rapido per ripassi
+ const rm=field('input','Materia ripasso',{placeholder:'Materia (es. Storia)',required:true});
+ const rd=field('input','Data ripasso',{type:'date',value:iso});
+ const rt=field('input','Argomento da ripassare',{placeholder:'Argomento o capitoli',required:true,className:'full'});
+ const rf=el('form',{},rm,rd,rt,el('button',{className:'go full'},'Aggiungi ripasso'));
+ rf.onsubmit=e=>{
+   e.preventDefault();
+   S.sc.push({k:'r',m:rm.value.trim(),t:rt.value.trim(),d:rd.value});
+   save();render();
+ };
+
+ // Form rapido per compiti
+ const cm=field('input','Materia compito',{placeholder:'Materia (es. Chimica)',required:true});
+ const cd=field('input','Scadenza',{type:'date',value:iso});
+ const ct=field('input','Descrizione compito',{placeholder:'Es. Esercizi pag. 120',required:true,className:'full'});
+ const cf=el('form',{},cm,cd,ct,el('button',{className:'go full'},'Aggiungi compito'));
+ cf.onsubmit=e=>{e.preventDefault();S.sc.push({k:'c',m:cm.value.trim(),t:ct.value.trim(),d:cd.value});save();render()};
+
+ const k=field('select','Tipo',{className:'full'},[['v','Verifica o interrogazione'],['c','Compito'],['g','Voto'],['r','Argomento da ripassare'],['p','Prompt']]),m=field('input','Materia o titolo',{placeholder:'Materia o titolo',required:true}),d=field('input','Data',{type:'date'}),v=field('input','Voto',{placeholder:'Voto (1-10)',inputMode:'decimal',className:'full',hidden:true}),t=field('textarea','Testo',{placeholder:'Argomento, compito o prompt',rows:3,className:'full'});
+ k.onchange=()=>{v.hidden=k.value!=='g'};
+ const f=el('form',{},k,m,d,v,t,el('button',{className:'go full'},'Aggiungi'));
+ f.onsubmit=e=>{e.preventDefault();const x={k:k.value,m:m.value.trim(),t:t.value,d:d.value};if(x.k==='g'){x.v=num(v.value);if(!(x.v>=1&&x.v<=10))return alert('Il voto va da 1 a 10.')}S.sc.push(x);save();render()};
+
+ const items=q=>{const a=S.sc.filter(x=>x.k===q).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));return box(...(a.length?a.map(x=>{
+  const c=[];if(q==='p'){const b=el('button',{},'Copia');b.onclick=()=>navigator.clipboard.writeText(x.t).then(()=>{b.textContent='Copiato'}).catch(()=>alert('Seleziona il testo e copialo a mano.'));c.push(b)}
+  else if(q!=='g'){const b=field('input','Fatto',{type:'checkbox',checked:!!x.f});b.onchange=()=>{x.f=b.checked;save()};c.push(b)}
+  return row(q==='p'?'':itd(x.d),x.m+(q==='g'?': '+fmt(x.v):'')+(x.t?'\n'+x.t:''),...c,del(S.sc,x))}):[row('','Ancora vuoto')]))};
+
+ // Riepilogo dinamico sopra Voti (media generale, conteggio, stato rispetto a 8, media per materia + barra)
+ const gAvg = g.length ? avg(g) : null;
+ const statusText = !g.length
+   ? 'Aggiungi i voti qui sotto. Obiettivo: 8'
+   : gAvg >= 8
+     ? `In linea con l'obiettivo (+${fmt(gAvg - 8)} sopra 8)`
+     : `Sotto 8 (${fmt(8 - gAvg)} punti mancanti): scegli la materia da recuperare`;
+ const summaryCards = [
+   el('div',{className:'big'}, g.length ? fmt(gAvg) : '–'),
+   mut(statusText),
+   ...(g.length ? [bar(gAvg * 10), mut(`${g.length} voti registrati · ${subs.length} materie`)] : []),
+   ...(subs.length ? [box(...subs.map(s=>{
+     const sg = g.filter(x=>x.m===s);
+     const sa = avg(sg);
+     const diff = sa - 8;
+     const badge = (diff>=0?'+':'') + fmt(diff) + ' vs 8';
+     return row(sg.length + (sg.length===1?' voto':' voti'), s, el('b',{}, fmt(sa) + ' (' + badge + ')'));
+   }))] : [])
+ ];
+
+ return [
+   h2('Media voti'),
+   box(el('div',{style:'padding:10px 0'}, ...summaryCards)),
+   h2('Vacanze di Natale'),mut(XMAS.filter((_,i)=>S.t['natale.'+i]).length+' giorni fatti su '+XMAS.length),box(...XMAS.map(([a,b],i)=>check('natale.'+i,a+' · '+b))),
+   h2('Aggiungi voto'),box(vf),
+   h2('Aggiungi ripasso'),box(rf),
+   h2('Aggiungi compito rapido'),box(cf),
+   h2('Aggiungi (tutti i tipi)'),box(f),
+   h2('Verifiche e interrogazioni'),items('v'),
+   h2('Compiti'),items('c'),
+   h2('Voti'),items('g'),
+   h2('Da ripassare'),items('r'),
+   h2('Libreria prompt'),items('p')
+ ];
+}
+const TABS={Agenda:agenda,Finanze:finanze,Abitudini:abitudini,Scuola:scuola};
+function render(){
+ const old=document.querySelector('.days'),sx=old?old.scrollLeft:null,y=scrollY;
+ $('nav').replaceChildren(...Object.keys(TABS).map(k=>{const b=el('button',{},k);b.setAttribute('aria-pressed',k===tab);b.onclick=()=>{tab=k;render();scrollTo(0,0)};return b}));
+ $('app').replaceChildren(...TABS[tab]());
+ const ds=document.querySelector('.days');if(ds)ds.scrollLeft=sx??Math.max(0,(day-(mi===0?7:1)-2)*49);
+ scrollTo(0,y);
+}
+$('exp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=el('a',{href:u,download:'percorso-2027-dati.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.tx)||!Array.isArray(x.sc)||!x.t)throw 0;if(!x.week)x.week={};if(!x.events)x.events={};if(!x.journal)x.journal={};if(!Array.isArray(x.deadlines))x.deadlines=[];S=x;save();render()}catch(_){alert('File non valido.')}e.target.value=''};
+render();
+</script>
+</body>
+</html>
