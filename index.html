@@ -441,11 +441,10 @@ function scuola(){
  const selKey=M[scuolaMonthIdx].k;
  const vs=S.sc.filter(x=>x.k==='v'&&(!x.d||x.d.startsWith(selKey)));
  const cs=S.sc.filter(x=>x.k==='c'&&(!x.d||x.d.startsWith(selKey)));
- const rs=S.sc.filter(x=>x.k==='r'&&(!x.d||x.d.startsWith(selKey)));
  const ps=S.sc.filter(x=>x.k==='p');
  const nums=vs.map(x=>num(x.v)).filter(n=>!isNaN(n));
  const avg=nums.length?(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2):'—';
- const k=field('select','Tipo',{},[['v','Verifica / Voto'],['c','Compito'],['r','Da ripassare'],['p','Prompt AI']]);
+ const k=field('select','Tipo',{},[['v','Verifica / Voto'],['c','Compito'],['p','Prompt AI']]);
  const materia=field('input','Materia',{placeholder:'Materia (es. Chimica)'});
  const titolo=field('input','Titolo',{placeholder:'Argomento o titolo'});
  const data=field('input','Data',{type:'date',value:selKey+'-01'});
@@ -475,8 +474,6 @@ function scuola(){
    box(...(vs.length?vs.map(x=>row(itd(x.d),x.m+': '+x.t+(x.v?' ('+x.v+')':''),del(S.sc,x))):[mut('Nessuna verifica o voto in questo mese.')])),
    h2('Compiti'),
    box(...(cs.length?cs.map(x=>row(itd(x.d),x.m+': '+x.t,del(S.sc,x))):[mut('Nessun compito in questo mese.')])),
-   h2('Da ripassare'),
-   box(...(rs.length?rs.map(x=>row(itd(x.d),x.m+': '+x.t,del(S.sc,x))):[mut('Nessun ripasso in questo mese.')])),
    h2('Libreria prompt'),
    ...ps.map(x=>box(row('Prompt',x.m,del(S.sc,x)),el('pre',{style:'white-space:pre-wrap;font-size:13px;margin:8px 0'},x.t))),
    h2('Aggiungi'),form
