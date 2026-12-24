@@ -152,9 +152,31 @@ function seed(){
  return {start:1480,tx,sc,t,week:{},events:{'2026-12-26':[{id:'e1',time:'10:00',title:'Chimica + Biologia'}],'2027-01-07':[{id:'e2',time:'08:00',title:'Verifica Storia'}]},journal:{},deadlines:[]};
 }
 const KEY='percorso2027';let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+try{
+  const raw=JSON.parse(localStorage.getItem(KEY));
+  if(raw&&typeof raw==='object'){
+    S=raw;
+    if(!Array.isArray(S.tx))S.tx=[];
+    if(!Array.isArray(S.sc))S.sc=[];
+    if(!S.t||typeof S.t!=='object')S.t={};
+    if(!S.week||typeof S.week!=='object')S.week={};
+    if(!S.events||typeof S.events!=='object')S.events={};
+    if(!S.journal||typeof S.journal!=='object')S.journal={};
+    if(!Array.isArray(S.deadlines))S.deadlines=[];
+    if(typeof S.start!=='number'||Number.isNaN(S.start))S.start=1480;
+  }
+}catch(e){console.error('Errore lettura salvataggio precedente',e)}
+if(!S){
+  try{
+    const legacyKey=Object.keys(localStorage).find(k=>k.startsWith('percorso2027'));
+    if(legacyKey){
+      const raw=JSON.parse(localStorage.getItem(legacyKey));
+      if(raw&&typeof raw==='object')S=raw;
+    }
+  }catch(_){}
+}
 S=S||seed();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Salvataggio non riuscito: esporta i dati prima di chiudere.')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.error('Salvataggio non riuscito',e)}}
 const $=id=>document.getElementById(id);
 function el(tag,p,...c){const e=document.createElement(tag);Object.assign(e,p||{});e.append(...c);return e}
 const pad=n=>String(n).padStart(2,'0'),isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -162,12 +184,19 @@ const now=new Date(),iso=isoOf(now);
 const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'}),num=s=>parseFloat(String(s).replace(',','.'));
 const itd=d=>d?d.split('-').reverse().join('/'):'Senza data';
 let tab='Davide',mi=Math.max(0,M.findIndex(m=>m.k===iso.slice(0,7))),day=now.getDate();
+let scuolaMonthIdx = Math.max(0, M.findIndex(m => m.k === iso.slice(0,7)));
+let calMonthIdx = Math.max(0, M.findIndex(m => m.k === iso.slice(0,7)));
+let calDay = iso.slice(0,7) === M[calMonthIdx].k ? now.getDate() : 1;
+if(!S.events) S.events = {};
+if(!S.journal) S.journal = {};
+if(!Array.isArray(S.deadlines)) S.deadlines = [];
+
 const box=(...c)=>el('div',{className:'box'},...c),h2=t=>el('h2',{},t),mut=t=>el('div',{className:'mut'},t);
 const row=(a,b,...c)=>el('div',{className:'row'},...(a?[el('small',{},a)]:[]),el('span',{},b),...c);
 function tick(key){const c=el('input',{type:'checkbox',checked:!!S.t[key]});c.onchange=()=>{if(c.checked)S.t[key]=true;else delete S.t[key];save();render()};return c}
 const check=(key,text)=>el('label',{className:'row'},tick(key),el('span',{},text));
 function bar(p){const i=el('i');i.style.width=Math.max(0,Math.min(100,p))+'%';return el('div',{className:'bar'},i)}
-function del(list,x){const b=el('button',{className:'del',textContent:'×'});b.setAttribute('aria-label','Elimina');b.onclick=()=>{if(confirm('Eliminare questa voce?')){list.splice(list.indexOf(x),1);save();render()}};return b}
+function del(list,x){const b=el('button',{className:'del',textContent:'×'});b.setAttribute('aria-label','Elimina');b.onclick=()=>{list.splice(list.indexOf(x),1);save();render()};return b}
 function field(tag,label,p,opts){const e=el(tag,p);e.setAttribute('aria-label',label);(opts||[]).forEach(([v,t])=>e.append(el('option',{value:v},t)));return e}
 
 function calcMonthStats(mIdx){
@@ -210,17 +239,16 @@ function getRarity(pct){
 
 function buildBadges(st){
  const ds=st.depStats;
- const list=[
-   {ico:'📚',name:'Scuola & TOLC',sub:(ds.S?.pct||0)+'% completato',ok:(ds.S?.pct||0)>=60},
-   {ico:'🇬🇧',name:'Inglese B2',sub:(ds.I?.pct||0)+'% completato',ok:(ds.I?.pct||0)>=60},
-   {ico:'🤖',name:'AI Builder',sub:(ds.A?.pct||0)+'% completato',ok:(ds.A?.pct||0)>=60},
-   {ico:'💰',name:'Finanza Pro',sub:(ds.F?.pct||0)+'% completato',ok:(ds.F?.pct||0)>=60},
-   {ico:'📖',name:'Lettura',sub:(ds.L?.pct||0)+'% completato',ok:(ds.L?.pct||0)>=60},
-   {ico:'⚽',name:'Corpo & Sport',sub:(ds.C?.pct||0)+'% completato',ok:(ds.C?.pct||0)>=60},
+ return [
+   {ico:'📚',name:'Scuola & TOLC',sub:(ds.S?.pct||0)+'% (servono 100%)',ok:(ds.S?.pct||0)===100},
+   {ico:'🇬🇧',name:'Inglese B2',sub:(ds.I?.pct||0)+'% (servono 100%)',ok:(ds.I?.pct||0)===100},
+   {ico:'🤖',name:'AI Builder',sub:(ds.A?.pct||0)+'% (servono 100%)',ok:(ds.A?.pct||0)===100},
+   {ico:'💰',name:'Finanza Pro',sub:(ds.F?.pct||0)+'% (servono 100%)',ok:(ds.F?.pct||0)===100},
+   {ico:'📖',name:'Lettura',sub:(ds.L?.pct||0)+'% (servono 100%)',ok:(ds.L?.pct||0)===100},
+   {ico:'⚽',name:'Corpo & Sport',sub:(ds.C?.pct||0)+'% (servono 100%)',ok:(ds.C?.pct||0)===100},
    {ico:'🔥',name:'Giorno Perfetto',sub:st.perfectDays+' gg al 100%',ok:st.perfectDays>=1},
    {ico:'👑',name:'Mese Leggendario',sub:'Obiettivo: ≥ 90%',ok:st.pct>=90}
  ];
- return list;
 }
 
 function buildDavideSVG(rar){
@@ -237,49 +265,31 @@ function buildDavideSVG(rar){
       <stop offset="0%" stop-color="${rar.lvl>=4?'#1e1b4b':'#18181b'}"/>
       <stop offset="100%" stop-color="#09090b"/>
     </linearGradient>
-    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${rar.col}"/>
-      <stop offset="100%" stop-color="#ffffff"/>
-    </linearGradient>
   </defs>
-  <!-- Ombra a terra -->
   <ellipse cx="100" cy="242" rx="46" ry="9" fill="rgba(0,0,0,0.28)"/>
   ${glow?`<ellipse cx="100" cy="242" rx="56" ry="12" fill="none" stroke="${rar.col}" stroke-width="2.5" opacity="0.8"/>`:''}
   ${sparks?`<circle cx="38" cy="70" r="3" fill="${rar.col}" opacity="0.9"/><circle cx="164" cy="92" r="3.5" fill="${rar.col}" opacity="0.85"/><circle cx="48" cy="175" r="2.5" fill="${rar.col}" opacity="0.8"/><circle cx="155" cy="160" r="2.5" fill="${rar.col}" opacity="0.9"/>`:''}
-  <!-- Scarpe / Calze chiare -->
   <path d="M68 228 h24 a6 6 0 0 1 6 6 v4 a4 4 0 0 1 -4 4 h-28 a4 4 0 0 1 -4 -4 v-4 a6 6 0 0 1 6 -6z" fill="#e5e7eb" stroke="#0f172a" stroke-width="2"/>
   <path d="M108 228 h24 a6 6 0 0 1 6 6 v4 a4 4 0 0 1 -4 4 h-28 a4 4 0 0 1 -4 -4 v-4 a6 6 0 0 1 6 -6z" fill="#e5e7eb" stroke="#0f172a" stroke-width="2"/>
-  <!-- Pantaloni larghi neri stile foto -->
   <path d="M72 152 h56 l10 78 h-26 l-12 -52 l-12 52 h-26z" fill="#111827" stroke="${glow?rar.col:'#030712'}" stroke-width="${glow?'2':'1.8'}" stroke-linejoin="round"/>
-  <!-- Braccia felpa -->
   <path d="M66 86 l-22 68 l18 6 l18 -56" fill="url(#hoodGrad)" stroke="${glow?rar.col:'#030712'}" stroke-width="1.8" stroke-linejoin="round"/>
   <path d="M134 86 l22 68 l-18 6 l-18 -56" fill="url(#hoodGrad)" stroke="${glow?rar.col:'#030712'}" stroke-width="1.8" stroke-linejoin="round"/>
-  <!-- Mani -->
   <circle cx="52" cy="163" r="8" fill="#d9a684" stroke="#0f172a" stroke-width="1.6"/>
   <circle cx="148" cy="163" r="8" fill="#d9a684" stroke="#0f172a" stroke-width="1.6"/>
-  <!-- Busto felpa con cappuccio -->
   <path d="M66 82 q34 -14 68 0 l6 72 h-80z" fill="url(#hoodGrad)" stroke="${glow?rar.col:'#030712'}" stroke-width="${glow?'2.2':'1.8'}" stroke-linejoin="round"/>
-  <!-- Zip centrale e dettagli bianchi stile sportivo -->
   <line x1="100" y1="86" x2="100" y2="154" stroke="#334155" stroke-width="2"/>
   <rect x="78" y="100" width="9" height="12" rx="2" fill="none" stroke="${rar.lvl>=3?rar.col:'#f8fafc'}" stroke-width="2"/>
   <path d="M114 111 l6 -10 l6 10 M116 108 h8" fill="none" stroke="${rar.lvl>=3?rar.col:'#f8fafc'}" stroke-width="2" stroke-linecap="round"/>
-  <!-- Cappuccio / Collo -->
   <path d="M78 78 q22 14 44 0 q6 -14 -2 -22 h-40 q-8 8 -2 22z" fill="#1f2937" stroke="#0f172a" stroke-width="1.6"/>
   <rect x="91" y="64" width="18" height="20" rx="6" fill="#d9a684"/>
-  <!-- Testa / Viso -->
   <ellipse cx="100" cy="48" rx="21" ry="24" fill="#d9a684" stroke="#0f172a" stroke-width="1.8"/>
-  <!-- Capelli scuri con frangia -->
   <path d="M79 44 q-2 -24 21 -25 q23 1 21 25 q-6 -9 -14 -6 q-7 -4 -14 0 q-8 -3 -14 6z" fill="#18181b" stroke="#09090b" stroke-width="1.4"/>
-  <!-- Occhi e sopracciglia -->
   <path d="M88 44 h9 M103 44 h9" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
   <circle cx="92.5" cy="49" r="2.2" fill="#0f172a"/>
   <circle cx="107.5" cy="49" r="2.2" fill="#0f172a"/>
-  <!-- Naso e bocca decisa -->
   <path d="M100 50 v6 l-2 1" fill="none" stroke="#a16244" stroke-width="1.5" stroke-linecap="round"/>
   <path d="M94 61 q6 3 12 0" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
-  ${crown?`<!-- Corona Leggendaria -->
-  <path d="M82 22 l6 -14 l12 9 l12 -9 l6 14 z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/>
-  <circle cx="100" cy="18" r="2.5" fill="#fff"/>`:''}
+  ${crown?`<path d="M82 22 l6 -14 l12 9 l12 -9 l6 14 z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="100" cy="18" r="2.5" fill="#fff"/>`:''}
  `;
  return s;
 }
@@ -289,8 +299,6 @@ function davide(){
  const rar=getRarity(st.pct);
  const badges=buildBadges(st);
  const unlockedCount=badges.filter(b=>b.ok).length;
-
- // XP globale somma tutti i mesi completati (10 XP per ogni spunta fatta)
  const allStats=M.map((_,idx)=>calcMonthStats(idx));
  const totalDoneAll=allStats.reduce((a,x)=>a+x.done,0);
  const totalXP=totalDoneAll*10;
@@ -316,7 +324,7 @@ function davide(){
 
  const hpWrap=el('div',{className:'hp-wrap'},
    el('div',{className:'hp-head'},
-     el('span',{},'❤️ HEALTH BAR · ' + st.m.n),
+     el('span',{},'HEALTH BAR · ' + st.m.n),
      el('span',{},st.hpPct + ' / 100 HP')
    ),
    el('div',{className:'hp-bar'},el('div',{className:'hp-fill',style:`width:${st.hpPct}%`})),
@@ -325,7 +333,7 @@ function davide(){
 
  const xpWrap=el('div',{style:'text-align:left;margin-top:10px'},
    el('div',{className:'hp-head',style:'font-size:12px'},
-     el('span',{},`⭐ LIVELLO GLOBALE ${globalLvl}`),
+     el('span',{},`LIVELLO GLOBALE ${globalLvl}`),
      el('span',{},`${totalXP} XP totali (${xpInLvl}/250 al prossimo Lv.)`)
    ),
    el('div',{className:'xp-bar'},el('div',{className:'xp-fill',style:`width:${xpPct}%`}))
@@ -350,7 +358,6 @@ function davide(){
    ));
  });
 
- // Galleria Storico Badge di tutti i mesi
  const histRows=allStats.map((ms,idx)=>{
    const r=getRarity(ms.pct);
    const bList=buildBadges(ms).filter(b=>b.ok);
@@ -377,12 +384,6 @@ function davide(){
    box(...histRows)
  ];
 }
-
-let calMonthIdx = Math.max(0, M.findIndex(m => m.k === iso.slice(0,7)));
-let calDay = iso.slice(0,7) === M[calMonthIdx].k ? now.getDate() : 1;
-if(!S.events) S.events = {};
-if(!S.journal) S.journal = {};
-if(!Array.isArray(S.deadlines)) S.deadlines = [];
 
 function agenda(){
  const m = M[calMonthIdx];
@@ -541,7 +542,7 @@ function finanze(){
  const d=field('input','Data',{type:'date',value:iso,required:true}),i=field('input','Importo',{inputMode:'decimal',placeholder:'Importo €',required:true}),n=field('input','Descrizione',{placeholder:'Descrizione',required:true,className:'full'});
  const c=field('select','Categoria',{},[['Svago','Uscita: Svago'],['Regalo','Uscita: Regalo'],['Obiettivi','Uscita: Obiettivi'],['Fondo','Uscita: Fondo'],['Entrate','Entrata']]),p=field('select','Metodo',{},[['Carta','Carta'],['Contanti','Contanti']]);
  const f=el('form',{},d,i,n,c,p,el('button',{className:'go full'},'Aggiungi'));
- f.onsubmit=e=>{e.preventDefault();const v=num(i.value);if(!(v>0))return alert('Inserisci un importo valido.');S.tx.push({d:d.value,n:n.value,c:c.value,i:v,p:p.value});save();render()};
+ f.onsubmit=e=>{e.preventDefault();const v=num(i.value);if(!(v>0))return;S.tx.push({d:d.value,n:n.value,c:c.value,i:v,p:p.value});save();render()};
  const s=field('input','Saldo iniziale',{inputMode:'decimal',value:String(S.start).replace('.',','),className:'wide'});s.onchange=()=>{const v=num(s.value);if(!isNaN(v)){S.start=v;save()}render()};
  return [h2('Saldo totale'),el('div',{className:'big'},eur(tot-out(['Fondo','Obiettivi','Svago','Regalo']))),mut('Entrate, saldo iniziale incluso: '+eur(tot)),
  h2('Le 3 buste'),box(...env.map(([t,q,cs])=>{const b=tot*q,r=b-out(cs);return el('div',{style:'padding:10px 0'},el('b',{},t),bar(b?r/b*100:0),el('div',{className:r<0?'neg':'mut'},'Restano '+eur(r)+' su '+eur(b)))})),
@@ -555,60 +556,81 @@ function abitudini(){
  const list=m.d.map((x,i)=>Array.isArray(x)?[i,...x]:[i,x,1,31]).filter(x=>day>=x[2]&&day<=x[3]),done=list.filter(x=>S.t[m.k+'.d'+x[0]+'.'+day]).length;
  const deps=[];
  for(const [code,name] of Object.entries(DEP)){
-  const wks=mi===0&&code==='A'?[3,4]:[1,2,3,4],w=m.w.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code),o=m.m.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code);if(!w.length&&!o.length)continue;
-  const keys=[...w.flatMap(x=>wks.map(q=>m.k+'.w'+x[2]+'.'+q)),...o.map(x=>m.k+'.m'+x[2])],pc=Math.round(keys.filter(k=>S.t[k]).length/keys.length*100);
-  const kids=[el('h3',{},name+' · '+pc+'%'),bar(pc)];
-  if(w.length)kids.push(mut('Ogni settimana'),...w.map(x=>row('',x[1],el('div',{className:'wk'},...wks.map(q=>el('label',{},'W'+q,tick(m.k+'.w'+x[2]+'.'+q)))))));
-  if(o.length)kids.push(mut('Nel mese'),...o.map(x=>check(m.k+'.m'+x[2],x[1])));
-  deps.push(box(...kids),el('div',{style:'height:10px'}));
+   const wks=mi===0&&code==='A'?[3,4]:[1,2,3,4];
+   const w=m.w.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code);
+   const o=m.m.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code);
+   if(!w.length&&!o.length)continue;
+   const keys=[...w.flatMap(x=>wks.map(q=>m.k+'.w'+x[2]+'.'+q)),...o.map(x=>m.k+'.m'+x[2])];
+   const ok=keys.filter(k=>S.t[k]).length;
+   deps.push(el('h3',{},name),mut(ok+' / '+keys.length+' completati'),bar(ok/keys.length*100));
+   w.forEach(([_,txt,i])=>{
+     const wk=el('div',{className:'wk'});
+     wks.forEach(q=>wk.append(el('label',{},'W'+q,tick(m.k+'.w'+i+'.'+q))));
+     deps.push(row('Settimana',txt,wk));
+   });
+   o.forEach(([_,txt,i])=>deps.push(check(m.k+'.m'+i,txt)));
  }
- return [h2(m.n),mut(m.s),sel,days,h2('Giorno '+day+': '+done+' su '+list.length),bar(list.length?done/list.length*100:0),box(...list.map(x=>check(m.k+'.d'+x[0]+'.'+day,x[1]))),h2('Obiettivi per reparto'),...deps];
+ return [
+   sel,
+   h2(m.n),mut(m.s),days,
+   h2('Giorno '+day),mut(done+' / '+list.length+' completati'),bar(done/list.length*100),
+   box(...list.map(([i,txt])=>check(m.k+'.d'+i+'.'+day,txt))),
+   h2('Settimanali e mensili'),box(...deps)
+ ];
 }
 
 function scuola(){
- const g=S.sc.filter(x=>x.k==='g'),avg=a=>a.reduce((s,x)=>s+x.v,0)/a.length,fmt=n=>n.toFixed(2).replace('.',','),subs=[...new Set(g.map(x=>x.m))];
+ const selMese = M[scuolaMonthIdx];
+ const sel = field('select','Mese scuola',{className:'wide'},M.map((x,i)=>[i,x.n]));
+ sel.value = scuolaMonthIdx;
+ sel.onchange = () => { scuolaMonthIdx = +sel.value; render(); };
+
+ const inMonth = x => x.k === 'p' || (x.d && x.d.slice(0,7) === selMese.k);
+ const scMonth = S.sc.filter(inMonth);
+
+ const g=scMonth.filter(x=>x.k==='g'),avg=a=>a.reduce((s,x)=>s+x.v,0)/a.length,fmt=n=>n.toFixed(2).replace('.',','),subs=[...new Set(g.map(x=>x.m))];
 
  const vm=field('input','Materia voto',{placeholder:'Materia (es. Matematica)',required:true});
  const vv=field('input','Voto (1-10)',{placeholder:'Voto (es. 8,5)',inputMode:'decimal',required:true});
- const vd=field('input','Data voto',{type:'date',value:iso,className:'full'});
+ const vd=field('input','Data voto',{type:'date',value:selMese.k+'-01',className:'full'});
  const vf=el('form',{},vm,vv,vd,el('button',{className:'go full'},'Aggiungi voto'));
  vf.onsubmit=e=>{
    e.preventDefault();
    const val=num(vv.value);
-   if(!(val>=1&&val<=10))return alert('Il voto va da 1 a 10.');
-   S.sc.push({k:'g',m:vm.value.trim(),v:val,t:'',d:vd.value});
+   if(!(val>=1&&val<=10))return;
+   S.sc.push({k:'g',m:vm.value.trim(),v:val,t:'',d:vd.value||selMese.k+'-01'});
    save();render();
  };
 
  const rm=field('input','Materia ripasso',{placeholder:'Materia (es. Storia)',required:true});
- const rd=field('input','Data ripasso',{type:'date',value:iso});
+ const rd=field('input','Data ripasso',{type:'date',value:selMese.k+'-01'});
  const rt=field('input','Argomento da ripassare',{placeholder:'Argomento o capitoli',required:true,className:'full'});
  const rf=el('form',{},rm,rd,rt,el('button',{className:'go full'},'Aggiungi ripasso'));
  rf.onsubmit=e=>{
    e.preventDefault();
-   S.sc.push({k:'r',m:rm.value.trim(),t:rt.value.trim(),d:rd.value});
+   S.sc.push({k:'r',m:rm.value.trim(),t:rt.value.trim(),d:rd.value||selMese.k+'-01'});
    save();render();
  };
 
  const cm=field('input','Materia compito',{placeholder:'Materia (es. Chimica)',required:true});
- const cd=field('input','Scadenza',{type:'date',value:iso});
+ const cd=field('input','Scadenza',{type:'date',value:selMese.k+'-01'});
  const ct=field('input','Descrizione compito',{placeholder:'Es. Esercizi pag. 120',required:true,className:'full'});
  const cf=el('form',{},cm,cd,ct,el('button',{className:'go full'},'Aggiungi compito'));
- cf.onsubmit=e=>{e.preventDefault();S.sc.push({k:'c',m:cm.value.trim(),t:ct.value.trim(),d:cd.value});save();render()};
+ cf.onsubmit=e=>{e.preventDefault();S.sc.push({k:'c',m:cm.value.trim(),t:ct.value.trim(),d:cd.value||selMese.k+'-01'});save();render()};
 
- const k=field('select','Tipo',{className:'full'},[['v','Verifica o interrogazione'],['c','Compito'],['g','Voto'],['r','Argomento da ripassare'],['p','Prompt']]),m=field('input','Materia o titolo',{placeholder:'Materia o titolo',required:true}),d=field('input','Data',{type:'date'}),v=field('input','Voto',{placeholder:'Voto (1-10)',inputMode:'decimal',className:'full',hidden:true}),t=field('textarea','Testo',{placeholder:'Argomento, compito o prompt',rows:3,className:'full'});
+ const k=field('select','Tipo',{className:'full'},[['v','Verifica o interrogazione'],['c','Compito'],['g','Voto'],['r','Argomento da ripassare'],['p','Prompt']]),m=field('input','Materia o titolo',{placeholder:'Materia o titolo',required:true}),d=field('input','Data',{type:'date',value:selMese.k+'-01'}),v=field('input','Voto',{placeholder:'Voto (1-10)',inputMode:'decimal',className:'full',hidden:true}),t=field('textarea','Testo',{placeholder:'Argomento, compito o prompt',rows:3,className:'full'});
  k.onchange=()=>{v.hidden=k.value!=='g'};
  const f=el('form',{},k,m,d,v,t,el('button',{className:'go full'},'Aggiungi'));
- f.onsubmit=e=>{e.preventDefault();const x={k:k.value,m:m.value.trim(),t:t.value,d:d.value};if(x.k==='g'){x.v=num(v.value);if(!(x.v>=1&&x.v<=10))return alert('Il voto va da 1 a 10.')}S.sc.push(x);save();render()};
+ f.onsubmit=e=>{e.preventDefault();const x={k:k.value,m:m.value.trim(),t:t.value,d:k.value==='p'?'':(d.value||selMese.k+'-01')};if(x.k==='g'){x.v=num(v.value);if(!(x.v>=1&&x.v<=10))return}S.sc.push(x);save();render()};
 
- const items=q=>{const a=S.sc.filter(x=>x.k===q).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));return box(...(a.length?a.map(x=>{
+ const items=q=>{const a=scMonth.filter(x=>x.k===q).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));return box(...(a.length?a.map(x=>{
   const c=[];if(q==='p'){const b=el('button',{},'Copia');b.onclick=()=>{const ta=document.createElement('textarea');ta.value=x.t;document.body.append(ta);ta.select();try{document.execCommand('copy');b.textContent='Copiato'}catch(_){}ta.remove()};c.push(b)}
   else if(q!=='g'){const b=field('input','Fatto',{type:'checkbox',checked:!!x.f});b.onchange=()=>{x.f=b.checked;save()};c.push(b)}
   return row(q==='p'?'':itd(x.d),x.m+(q==='g'?': '+fmt(x.v):'')+(x.t?'\n'+x.t:''),...c,del(S.sc,x))}):[row('','Ancora vuoto')]))};
 
  const gAvg = g.length ? avg(g) : null;
  const statusText = !g.length
-   ? 'Aggiungi i voti qui sotto. Obiettivo: 8'
+   ? `Nessun voto in ${selMese.n}. Obiettivo: 8`
    : gAvg >= 8
      ? `In linea con l'obiettivo (+${fmt(gAvg - 8)} sopra 8)`
      : `Sotto 8 (${fmt(8 - gAvg)} punti mancanti): scegli la materia da recuperare`;
@@ -626,9 +648,10 @@ function scuola(){
  ];
 
  return [
-   h2('Media voti'),
+   sel,
+   h2('Media voti · ' + selMese.n),
    box(el('div',{style:'padding:10px 0'}, ...summaryCards)),
-   h2('Vacanze di Natale'),mut(XMAS.filter((_,i)=>S.t['natale.'+i]).length+' giorni fatti su '+XMAS.length),box(...XMAS.map(([a,b],i)=>check('natale.'+i,a+' · '+b))),
+   ...(scuolaMonthIdx===0?[h2('Vacanze di Natale'),mut(XMAS.filter((_,i)=>S.t['natale.'+i]).length+' giorni fatti su '+XMAS.length),box(...XMAS.map(([a,b],i)=>check('natale.'+i,a+' · '+b)))]:[]),
    h2('Aggiungi voto'),box(vf),
    h2('Aggiungi ripasso'),box(rf),
    h2('Aggiungi compito rapido'),box(cf),
@@ -651,7 +674,7 @@ function render(){
 }
 $('exp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=el('a',{href:u,download:'percorso-2027-dati.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.tx)||!Array.isArray(x.sc)||!x.t)throw 0;if(!x.week)x.week={};if(!x.events)x.events={};if(!x.journal)x.journal={};if(!Array.isArray(x.deadlines))x.deadlines=[];S=x;save();render()}catch(_){alert('File non valido.')}e.target.value=''};
+$('file').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.tx)||!Array.isArray(x.sc)||!x.t)throw 0;if(!x.week)x.week={};if(!x.events)x.events={};if(!x.journal)x.journal={};if(!Array.isArray(x.deadlines))x.deadlines=[];S=x;save();render()}catch(_){}e.target.value=''};
 render();
 </script>
 </body>
