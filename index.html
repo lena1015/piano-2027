@@ -13,7 +13,7 @@ main{max-width:680px;margin:auto;padding:18px 16px 48px}
 h1{font-size:26px;margin:0}h2{font-size:19px;margin:24px 0 8px}h3{font-size:15px;margin:14px 0 2px;color:var(--acc)}
 .mut{color:var(--mut);font-size:14px}.big{font-size:42px;font-weight:700}
 nav,.modes{display:flex;gap:6px;margin:12px 0}
-nav{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:1}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:10}
 nav button,.modes button{flex:1;padding:10px 2px;font-size:14px}
 button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
 button{cursor:pointer}button[aria-pressed=true],.go{background:var(--acc);color:var(--on);font-weight:600}
@@ -25,6 +25,21 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 .wk{display:flex;gap:5px}.wk label{display:grid;justify-items:center;font-size:11px;color:var(--mut)}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--acc)}
 .days{display:flex;gap:5px;overflow-x:auto;padding:8px 0}.days button{flex:none;width:44px}
+/* Stile Calendario mensile tipo Google Calendar */
+.cal-wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
+.cal-hd{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:6px 2px;border-right:1px solid var(--line);text-transform:uppercase}
+.cal-hd:last-child{border-right:0}
+.cal-cell{min-height:82px;padding:4px 3px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--card);text-align:left;min-width:0;transition:background .15s}
+.cal-cell:nth-child(7n){border-right:0}
+.cal-cell:hover{background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.cal-cell.sel{background:color-mix(in srgb,var(--acc) 12%,var(--card));outline:2px solid var(--acc);outline-offset:-2px;z-index:1}
+.cal-cell.other{opacity:.45;background:var(--bg);cursor:default}
+.cal-num{align-self:center;font-size:12px;font-weight:600;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;margin-bottom:2px}
+.cal-cell.today .cal-num{background:#1a73e8;color:#fff;font-weight:700}
+.ev-pill{display:block;font-size:11px;line-height:1.25;font-weight:600;padding:2px 5px;border-radius:4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-more{font-size:10px;color:var(--mut);font-weight:600;padding:0 3px}
+@media(max-width:480px){.cal-cell{min-height:68px;padding:3px 2px}.ev-pill{font-size:10px;padding:1px 3px}}
 form{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0}.full{grid-column:1/-1}
 textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{padding:4px 9px}
 </style>
@@ -44,7 +59,6 @@ const DEP={S:'Scuola e TOLC',I:'Inglese B2',A:'AI',F:'Finanza',L:'Lettura',C:'Co
 const Z='Zero telefono primi 15 min al risveglio';
 const AIW=['Formula 7+3 per 5 giorni: 7 min di prova, 3 righe di appunti','Libreria prompt: salvare o migliorare 1 prompt','AI tutor: 1 interrogazione simulata (scuola, B2 o TOLC)',"Controllare 1 risposta dell'AI su libro o fonte affidabile"];
 const SW=['Aggiornare registro verifiche, voti e compiti (domenica)','Ripassare gli argomenti segnati prima di ogni verifica'];
-// d = giornalieri, w = settimanali, m = mensili. Il numero 1 finale in d indica: [testo, dal giorno, al giorno]
 const M=[
 {k:'2026-12',n:'Dicembre 2026',s:'3 fasi: scuola, vacanze, sbarra e B2',
  d:[[Z,7,21],["3 serie piegamenti + 2x45'' plank",7,21],['Allenamento calcio (o 20 min tecnica)',7,21],['90-120 min studio (media ≥ 8)',7,21],['1 episodio di educazione finanziaria',7,21],['Podcast 10 min B2 (scheda lampo)',7,21],['20 min lettura romanzi (+ Doc Google)',7,21],['Niente bibite gassate',7,21],
@@ -93,13 +107,6 @@ M.forEach((m,i)=>{AIW.forEach(t=>m.w.push(['A',t]));if(i<6||i===9)SW.forEach(t=>
 
 const XMAS=[['23/12','Storia: ultime 2 lezioni, prima parte (45 min) + Chimica: primo blocco di esercizi (45 min)'],['24/12','Mattina: Filosofia, penultima lezione (45 min)'],['25/12','Riposo'],['26/12','Chimica: esercizi (45 min) + Matematica: regole delle potenze (30 min) + Biologia pag. 1–5'],['27/12','Storia: seconda lezione (45 min) + Fisica: proprietà dei vettori (45 min) + Biologia pag. 6–10'],['28/12','Filosofia: ultima lezione (45 min) + finire Chimica (45 min) + Biologia pag. 11–15'],['29/12','Matematica: esercizi sulle potenze (40 min) + Fisica: argomenti nuovi (45 min) + Biologia pag. 16–20'],['30/12','Informatica: argomento più difficile (40 min) + Fisica: esercizi sui vettori (30 min) + Biologia pag. 21–24'],['31/12','Leggero, 30 min: controllare che Chimica sia completa'],['01/01','Riposo'],['02/01','Storia e Filosofia: ripasso con schema di 1 pagina (60 min) + Biologia pag. 25–28'],['03/01','Matematica (30 min) + Informatica (30 min) + Biologia pag. 29–32'],['04/01','Storia e Filosofia: interrogazione simulata con AI (45 min) + Fisica: argomenti nuovi (30 min) + Biologia pag. 33–36'],['05/01','Mini test di Matematica e Fisica senza appunti (45 min) + Biologia pag. 37–40'],['06/01','Storia e Filosofia: ripetere ad alta voce (45 min) + ripasso veloce di Biologia']];
 
-const DAY={
-scuola:[['Risveglio','Niente telefono per 15 min, poi piegamenti e plank'],['Mattina','Lezioni: segna subito compiti e date'],['14:30–15:00','Pranzo e pausa'],['15:00–17:00','Scuola: 2 blocchi da 50 min, prima la materia più debole'],['17:00–19:00','Calcio o sbarra (vedi settimana)'],['19:00–19:30','B2: libro 20 min + podcast 10 min'],['21:00–21:10','AI: formula 7+3'],['21:10–21:30','Lettura, telefono lontano'],['21:30–22:15','Gaming, solo a doveri finiti'],['22:30','A letto']],
-vacanze:[['Risveglio','Niente telefono per 15 min, poi piegamenti o sbarra'],['9:30–11:30','Scuola: blocco del piano di Natale'],['11:30–12:10','B2: 1 unità del libro'],['15:00–15:45','Biologia o materia debole'],['16:00–18:00','Amici, uscite, famiglia'],['18:00–18:30','Lettura: libro del momento'],['18:30–18:45','Finanza: segna le spese e leggi una cosa nuova'],['18:45–18:55','AI: formula 7+3'],['21:00–22:30','Gaming max 90 min'],['23:00','A letto']],
-estate:[['Entro 8:30','Sveglia e movimento'],['9:30–11:00','90 min TOLC'],['Turno',"Lavoro o camp, poi segna l'incasso"],['17:00–17:45','Sbarra o corsa'],['18:00–18:20','Lettura, anche in inglese'],['18:20–18:30','AI: formula 7+3'],['Sera','Tempo libero; gaming 21:30–22:30'],['23:00','A letto']]};
-const WEEK=[['Lunedì','Sbarra · Priorità: materia più debole'],['Martedì','Calcio · Priorità: verifica più vicina'],['Mercoledì','Sbarra · Priorità: B2 writing'],['Giovedì','Calcio · Priorità: verifica più vicina'],['Venerdì','Sbarra · Priorità: chiudere i compiti · Sera libera'],['Sabato','Sbarra · Priorità: ripasso 1 ora · Uscita'],['Domenica','Riposo · Check settimanale e piano dei prossimi 7 giorni']];
-const CHECK=['Verifiche e compiti scritti nella scheda Scuola','Voti aggiornati e materia da recuperare scelta','Spese segnate e 3 buste controllate','Sbarra e calcio incastrati nei giorni giusti','1 prompt salvato o migliorato','3 priorità scelte per la prossima settimana'];
-const MILE=[['2027-01-07','Rientro a scuola (data presunta)'],['2027-04-15','18 anni: conto e SPID'],['2027-05-31','Traguardo: certificazione B2 e media ≥ 8']];
 const PROMPT=`RUOLO: sei il mio tutor esigente e paziente.
 OBIETTIVO: farmi capire e ricordare [ARGOMENTO], non fare il lavoro al posto mio.
 CONTESTO: frequento la 4ª superiore, punto alla media 8. Il mio materiale: [INCOLLA APPUNTI]. Scadenza: [DATA].
@@ -119,7 +126,7 @@ function seed(){
  {k:'c',m:'Matematica',t:'Ripassare le proprietà delle potenze',d:'2027-01-06'},
  {k:'c',m:'Fisica',t:'Ripassare i vettori e studiare gli argomenti nuovi',d:'2027-01-06'},
  {k:'p',m:'Tutor di studio',t:PROMPT,d:''}];
- return {start:1480,tx,sc,t,week:{}};
+ return {start:1480,tx,sc,t,week:{},events:{},journal:{},deadlines:[]};
 }
 const KEY='percorso2027';let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -129,10 +136,9 @@ const $=id=>document.getElementById(id);
 function el(tag,p,...c){const e=document.createElement(tag);Object.assign(e,p||{});e.append(...c);return e}
 const pad=n=>String(n).padStart(2,'0'),isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const now=new Date(),iso=isoOf(now),wd=(now.getDay()+6)%7;
-const mon=isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()-wd));
 const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'}),num=s=>parseFloat(String(s).replace(',','.'));
 const itd=d=>d?d.split('-').reverse().join('/'):'Senza data';
-let tab='Agenda',mode=null,mi=Math.max(0,M.findIndex(m=>m.k===iso.slice(0,7))),day=now.getDate();
+let tab='Agenda',mi=Math.max(0,M.findIndex(m=>m.k===iso.slice(0,7))),day=now.getDate();
 const box=(...c)=>el('div',{className:'box'},...c),h2=t=>el('h2',{},t),mut=t=>el('div',{className:'mut'},t);
 const row=(a,b,...c)=>el('div',{className:'row'},...(a?[el('small',{},a)]:[]),el('span',{},b),...c);
 function tick(key){const c=el('input',{type:'checkbox',checked:!!S.t[key]});c.onchange=()=>{if(c.checked)S.t[key]=true;else delete S.t[key];save();render()};return c}
@@ -145,12 +151,13 @@ let calMonthIdx = Math.max(0, M.findIndex(m => m.k === iso.slice(0,7)));
 let calDay = iso.slice(0,7) === M[calMonthIdx].k ? now.getDate() : 1;
 if(!S.events) S.events = {};
 if(!S.journal) S.journal = {};
+if(!Array.isArray(S.deadlines)) S.deadlines = [];
 
 function agenda(){
- if(!S.deadlines) S.deadlines = [];
  const m = M[calMonthIdx];
  const [y, mm] = m.k.split('-').map(Number);
  const lastDay = new Date(y, mm, 0).getDate();
+ const prevLastDay = new Date(y, mm - 1, 0).getDate();
  const firstWd = (new Date(y, mm - 1, 1).getDay() + 6) % 7;
  if(calDay > lastDay) calDay = 1;
  const dayIso = m.k + '-' + pad(calDay);
@@ -164,25 +171,63 @@ function agenda(){
    render();
  };
 
- const grid = el('div', {style:'display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px'});
+ // Colori etichette eventi in stile Google Calendar
+ const EV_COLORS = ['#0b8043','#d50000','#f6bf26','#039be5','#8e24aa','#e67c73'];
+ const colorFor = (txt, idx) => {
+   const s = (txt || '').toLowerCase();
+   if(s.includes('verifica') || s.includes('interrog') || s.includes('esame') || s.includes('scad')) return '#d50000';
+   if(s.includes('calcio') || s.includes('sbarra') || s.includes('allen') || s.includes('corso')) return '#0b8043';
+   if(s.includes('b2') || s.includes('inglese') || s.includes('ai')) return '#039be5';
+   if(s.includes('finanz') || s.includes('banca') || s.includes('soldi')) return '#f6bf26';
+   return EV_COLORS[idx % EV_COLORS.length];
+ };
+
+ const calWrap = el('div', {className:'cal-wrap'});
+ const hdRow = el('div', {style:'display:grid;grid-template-columns:repeat(7,minmax(0,1fr))'});
  ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].forEach(lbl => {
-   grid.append(el('div', {className:'mut', style:'text-align:center;font-size:12px;font-weight:700;padding:4px 0'}, lbl));
+   hdRow.append(el('div', {className:'cal-hd'}, lbl));
  });
- for(let b = 0; b < firstWd; b++){
-   grid.append(el('div', {}));
+ const grid = el('div', {className:'cal-grid'});
+
+ for(let b = firstWd - 1; b >= 0; b--){
+   grid.append(el('div', {className:'cal-cell other'}, el('div', {className:'cal-num'}, String(prevLastDay - b))));
  }
+
  for(let d = 1; d <= lastDay; d++){
    const dIso = m.k + '-' + pad(d);
-   const evCount = (S.events[dIso] || []).length;
-   const hasJ = !!(S.journal[dIso] && S.journal[dIso].trim());
-   const btn = el('button', {
-     style:'padding:6px 2px;display:grid;justify-items:center;gap:2px;font-size:14px',
+   const evs = S.events[dIso] || [];
+   const dls = S.deadlines.filter(dl => dl.d === dIso && !dl.f);
+   const allItems = [
+     ...evs.map((ev, idx) => ({label: (ev.time ? ev.time + ' ' : '') + ev.title, color: colorFor(ev.title, idx)})),
+     ...dls.map(dl => ({label: '⚑ ' + dl.t, color: '#d50000'}))
+   ];
+   const isToday = dIso === iso;
+   const cell = el('div', {
+     className: 'cal-cell' + (d === calDay ? ' sel' : '') + (isToday ? ' today' : ''),
      title: dIso
-   }, String(d), el('span', {style:'font-size:10px;line-height:1;opacity:.85'}, (evCount?'•'.repeat(Math.min(evCount,3)):'') + (hasJ?'✎':'')));
-   btn.setAttribute('aria-pressed', d === calDay);
-   btn.onclick = () => { calDay = d; render(); };
-   grid.append(btn);
+   });
+   cell.onclick = () => { calDay = d; render(); };
+   cell.append(el('div', {className:'cal-num'}, String(d)));
+
+   allItems.slice(0, 3).forEach(it => {
+     const pill = el('span', {className:'ev-pill', title: it.label}, it.label);
+     pill.style.backgroundColor = it.color;
+     if(it.color === '#f6bf26') pill.style.color = '#1e293b';
+     cell.append(pill);
+   });
+   if(allItems.length > 3){
+     cell.append(el('div', {className:'ev-more'}, '+' + (allItems.length - 3) + ' altri'));
+   }
+   grid.append(cell);
  }
+
+ const totalCells = firstWd + lastDay;
+ const rem = (7 - (totalCells % 7)) % 7;
+ for(let n = 1; n <= rem; n++){
+   grid.append(el('div', {className:'cal-cell other'}, el('div', {className:'cal-num'}, String(n))));
+ }
+
+ calWrap.append(hdRow, grid);
 
  const evTitle = field('input', 'Titolo evento', {placeholder:'Nuovo evento (es. Verifica, Allenamento)', required:true});
  const evTime = field('input', 'Ora (opzionale)', {placeholder:'es. 16:00'});
@@ -250,7 +295,7 @@ function agenda(){
    h2(m.n),
    mut(m.s),
    sel,
-   box(grid),
+   calWrap,
    h2('Eventi · ' + itd(dayIso)),
    box(...evRows, evForm),
    h2('Journaling · ' + itd(dayIso)),
@@ -259,6 +304,7 @@ function agenda(){
    box(...dlRows, dlForm)
  ];
 }
+
 function finanze(){
  const inc=S.tx.filter(x=>x.c==='Entrate').reduce((a,x)=>a+x.i,0),out=cs=>S.tx.filter(x=>cs.includes(x.c)).reduce((a,x)=>a+x.i,0),tot=S.start+inc;
  const env=[['Fondo intoccabile (60%)',.6,['Fondo']],['Obiettivi e B2 (20%)',.2,['Obiettivi']],['Svago e regali (20%)',.2,['Svago','Regalo']]];
@@ -271,6 +317,7 @@ function finanze(){
  h2('Le 3 buste'),box(...env.map(([t,q,cs])=>{const b=tot*q,r=b-out(cs);return el('div',{style:'padding:10px 0'},el('b',{},t),bar(b?r/b*100:0),el('div',{className:r<0?'neg':'mut'},'Restano '+eur(r)+' su '+eur(b)))})),
  h2('Nuovo movimento'),box(f),h2('Movimenti'),box(...[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)).map(x=>row(itd(x.d),x.n+'\n'+x.c+' · '+x.p,el('b',{},(x.c==='Entrate'?'+':'−')+eur(x.i)),del(S.tx,x)))),h2('Saldo iniziale'),s];
 }
+
 function abitudini(){
  const m=M[mi],[y,mm]=m.k.split('-').map(Number),last=new Date(y,mm,0).getDate(),first=mi===0?7:1;day=Math.min(last,Math.max(first,day));
  const sel=field('select','Mese',{className:'wide'},M.map((x,i)=>[i,x.n]));sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=M[mi].k===iso.slice(0,7)?now.getDate():1;render()};
@@ -287,10 +334,10 @@ function abitudini(){
  }
  return [h2(m.n),mut(m.s),sel,days,h2('Giorno '+day+': '+done+' su '+list.length),bar(list.length?done/list.length*100:0),box(...list.map(x=>check(m.k+'.d'+x[0]+'.'+day,x[1]))),h2('Obiettivi per reparto'),...deps];
 }
+
 function scuola(){
  const g=S.sc.filter(x=>x.k==='g'),avg=a=>a.reduce((s,x)=>s+x.v,0)/a.length,fmt=n=>n.toFixed(2).replace('.',','),subs=[...new Set(g.map(x=>x.m))];
 
- // Form rapido per voti
  const vm=field('input','Materia voto',{placeholder:'Materia (es. Matematica)',required:true});
  const vv=field('input','Voto (1-10)',{placeholder:'Voto (es. 8,5)',inputMode:'decimal',required:true});
  const vd=field('input','Data voto',{type:'date',value:iso,className:'full'});
@@ -303,7 +350,6 @@ function scuola(){
    save();render();
  };
 
- // Form rapido per ripassi
  const rm=field('input','Materia ripasso',{placeholder:'Materia (es. Storia)',required:true});
  const rd=field('input','Data ripasso',{type:'date',value:iso});
  const rt=field('input','Argomento da ripassare',{placeholder:'Argomento o capitoli',required:true,className:'full'});
@@ -314,7 +360,6 @@ function scuola(){
    save();render();
  };
 
- // Form rapido per compiti
  const cm=field('input','Materia compito',{placeholder:'Materia (es. Chimica)',required:true});
  const cd=field('input','Scadenza',{type:'date',value:iso});
  const ct=field('input','Descrizione compito',{placeholder:'Es. Esercizi pag. 120',required:true,className:'full'});
@@ -327,11 +372,10 @@ function scuola(){
  f.onsubmit=e=>{e.preventDefault();const x={k:k.value,m:m.value.trim(),t:t.value,d:d.value};if(x.k==='g'){x.v=num(v.value);if(!(x.v>=1&&x.v<=10))return alert('Il voto va da 1 a 10.')}S.sc.push(x);save();render()};
 
  const items=q=>{const a=S.sc.filter(x=>x.k===q).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));return box(...(a.length?a.map(x=>{
-  const c=[];if(q==='p'){const b=el('button',{},'Copia');b.onclick=()=>navigator.clipboard.writeText(x.t).then(()=>{b.textContent='Copiato'}).catch(()=>alert('Seleziona il testo e copialo a mano.'));c.push(b)}
+  const c=[];if(q==='p'){const b=el('button',{},'Copia');b.onclick=()=>{const ta=document.createElement('textarea');ta.value=x.t;document.body.append(ta);ta.select();try{document.execCommand('copy');b.textContent='Copiato'}catch(_){}ta.remove()};c.push(b)}
   else if(q!=='g'){const b=field('input','Fatto',{type:'checkbox',checked:!!x.f});b.onchange=()=>{x.f=b.checked;save()};c.push(b)}
   return row(q==='p'?'':itd(x.d),x.m+(q==='g'?': '+fmt(x.v):'')+(x.t?'\n'+x.t:''),...c,del(S.sc,x))}):[row('','Ancora vuoto')]))};
 
- // Riepilogo dinamico sopra Voti (media generale, conteggio, stato rispetto a 8, media per materia + barra)
  const gAvg = g.length ? avg(g) : null;
  const statusText = !g.length
    ? 'Aggiungi i voti qui sotto. Obiettivo: 8'
@@ -366,6 +410,7 @@ function scuola(){
    h2('Libreria prompt'),items('p')
  ];
 }
+
 const TABS={Agenda:agenda,Finanze:finanze,Abitudini:abitudini,Scuola:scuola};
 function render(){
  const old=document.querySelector('.days'),sx=old?old.scrollLeft:null,y=scrollY;
