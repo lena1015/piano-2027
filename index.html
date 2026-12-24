@@ -18,8 +18,8 @@ nav button,.modes button{flex:1;padding:10px 2px;font-size:14px;background:var(-
 button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
 button{cursor:pointer}
 .days button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;font-weight:500;box-shadow:none}
-button[aria-pressed=true],.go,.days button[aria-pressed=true],nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700;box-shadow:none}
-@media(prefers-color-scheme:dark){button[aria-pressed=true],.go,.days button[aria-pressed=true],nav button[aria-pressed=true]{color:#08130e}}
+.days button.sel,.days button[aria-pressed="true"],button[aria-pressed="true"],.go,nav button.sel,nav button[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700;box-shadow:none}
+@media(prefers-color-scheme:dark){.days button.sel,.days button[aria-pressed="true"],button[aria-pressed="true"],.go,nav button.sel,nav button[aria-pressed="true"]{color:#08130e}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 14px}
 .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}.row>span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -341,7 +341,19 @@ function abitudini(){
  const sel=field('select','Mese',{className:'wide'},M.map((x,i)=>[i,x.n]));
  sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=M[mi].k===iso.slice(0,7)?now.getDate():1;render()};
  const days=el('div',{className:'days'});
- for(let g=first;g<=last;g++){const b=el('button',{textContent:g,'aria-pressed':g===day});b.onclick=()=>{day=g;render()};days.append(b)}
+ for(let g=first;g<=last;g++){
+   const isSel=g===day;
+   const b=el('button',{textContent:String(g),className:isSel?'sel':''});
+   b.setAttribute('aria-pressed',isSel?'true':'false');
+   b.onclick=()=>{
+     const prevScroll=days.scrollLeft;
+     day=g;
+     render();
+     const nextDays=document.querySelector('#app .days');
+     if(nextDays)nextDays.scrollLeft=prevScroll;
+   };
+   days.append(b);
+ }
  const ds=m.d.map((x,i)=>Array.isArray(x)?[i,...x]:[i,x,1,31]).filter(x=>day>=x[2]&&day<=x[3]);
  const dDone=ds.filter(x=>S.t[m.k+'.d'+x[0]+'.'+day]).length;
  const wks=mi===0?[3,4]:[1,2,3,4];
@@ -542,7 +554,13 @@ function finanza(){
 const TABS=[['Davide',davide],['Agenda',agenda],['Abitudini',abitudini],['Scuola',scuola],['Finanza',finanza]];
 function render(){
  const nav=$('nav');nav.innerHTML='';
- TABS.forEach(([t])=>{const b=el('button',{textContent:t,'aria-pressed':t===tab});b.onclick=()=>{tab=t;render()};nav.append(b)});
+ TABS.forEach(([t])=>{
+   const isSel=t===tab;
+   const b=el('button',{textContent:t,className:isSel?'sel':''});
+   b.setAttribute('aria-pressed',isSel?'true':'false');
+   b.onclick=()=>{tab=t;render()};
+   nav.append(b);
+ });
  const app=$('app');app.innerHTML='';
  const fn=(TABS.find(([t])=>t===tab)||TABS[0])[1];
  app.append(...fn());
