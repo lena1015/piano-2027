@@ -590,38 +590,36 @@ function scuola(){
 
  const g=scMonth.filter(x=>x.k==='g'),avg=a=>a.reduce((s,x)=>s+x.v,0)/a.length,fmt=n=>n.toFixed(2).replace('.',','),subs=[...new Set(g.map(x=>x.m))];
 
- const vm=field('input','Materia voto',{placeholder:'Materia (es. Matematica)',required:true});
- const vv=field('input','Voto (1-10)',{placeholder:'Voto (es. 8,5)',inputMode:'decimal',required:true});
- const vd=field('input','Data voto',{type:'date',value:selMese.k+'-01',className:'full'});
- const vf=el('form',{},vm,vv,vd,el('button',{className:'go full'},'Aggiungi voto'));
- vf.onsubmit=e=>{
-   e.preventDefault();
-   const val=num(vv.value);
-   if(!(val>=1&&val<=10))return;
-   S.sc.push({k:'g',m:vm.value.trim(),v:val,t:'',d:vd.value||selMese.k+'-01'});
-   save();render();
+ // Form unificato per tutti i tipi (Verifica, Compito, Voto, Ripasso, Prompt)
+ const k=field('select','Tipo',{className:'full'},[['v','Verifica o interrogazione'],['c','Compito'],['g','Voto'],['r','Argomento da ripassare'],['p','Prompt']]);
+ const m=field('input','Materia o titolo',{placeholder:'Materia o titolo',required:true});
+ const d=field('input','Data',{type:'date',value:selMese.k+'-01'});
+ const v=field('input','Voto',{placeholder:'Voto (1-10)',inputMode:'decimal',className:'full',hidden:true});
+ const t=field('textarea','Testo',{placeholder:'Argomento, compito o prompt',rows:3,className:'full'});
+ k.onchange=()=>{
+   v.hidden=k.value!=='g';
+   d.hidden=k.value==='p';
  };
-
- const rm=field('input','Materia ripasso',{placeholder:'Materia (es. Storia)',required:true});
- const rd=field('input','Data ripasso',{type:'date',value:selMese.k+'-01'});
- const rt=field('input','Argomento da ripassare',{placeholder:'Argomento o capitoli',required:true,className:'full'});
- const rf=el('form',{},rm,rd,rt,el('button',{className:'go full'},'Aggiungi ripasso'));
- rf.onsubmit=e=>{
-   e.preventDefault();
-   S.sc.push({k:'r',m:rm.value.trim(),t:rt.value.trim(),d:rd.value||selMese.k+'-01'});
-   save();render();
- };
-
- const cm=field('input','Materia compito',{placeholder:'Materia (es. Chimica)',required:true});
- const cd=field('input','Scadenza',{type:'date',value:selMese.k+'-01'});
- const ct=field('input','Descrizione compito',{placeholder:'Es. Esercizi pag. 120',required:true,className:'full'});
- const cf=el('form',{},cm,cd,ct,el('button',{className:'go full'},'Aggiungi compito'));
- cf.onsubmit=e=>{e.preventDefault();S.sc.push({k:'c',m:cm.value.trim(),t:ct.value.trim(),d:cd.value||selMese.k+'-01'});save();render()};
-
- const k=field('select','Tipo',{className:'full'},[['v','Verifica o interrogazione'],['c','Compito'],['g','Voto'],['r','Argomento da ripassare'],['p','Prompt']]),m=field('input','Materia o titolo',{placeholder:'Materia o titolo',required:true}),d=field('input','Data',{type:'date',value:selMese.k+'-01'}),v=field('input','Voto',{placeholder:'Voto (1-10)',inputMode:'decimal',className:'full',hidden:true}),t=field('textarea','Testo',{placeholder:'Argomento, compito o prompt',rows:3,className:'full'});
- k.onchange=()=>{v.hidden=k.value!=='g'};
  const f=el('form',{},k,m,d,v,t,el('button',{className:'go full'},'Aggiungi'));
- f.onsubmit=e=>{e.preventDefault();const x={k:k.value,m:m.value.trim(),t:t.value,d:k.value==='p'?'':(d.value||selMese.k+'-01')};if(x.k==='g'){x.v=num(v.value);if(!(x.v>=1&&x.v<=10))return}S.sc.push(x);save();render()};
+ f.onsubmit=e=>{
+   e.preventDefault();
+   const mat=m.value.trim();
+   if(!mat)return;
+   const chosenDate = k.value==='p' ? '' : (d.value || selMese.k+'-01');
+   const x={k:k.value,m:mat,t:t.value.trim(),d:chosenDate};
+   if(x.k==='g'){
+     x.v=num(v.value);
+     if(!(x.v>=1&&x.v<=10))return;
+   }
+   S.sc.push(x);
+   // Se la data inserita appartiene a un altro mese presente in M, sposta automaticamente il filtro su quel mese
+   if(x.k!=='p' && chosenDate){
+     const targetIdx = M.findIndex(mm => mm.k === chosenDate.slice(0,7));
+     if(targetIdx !== -1) scuolaMonthIdx = targetIdx;
+   }
+   save();
+   render();
+ };
 
  const items=q=>{const a=scMonth.filter(x=>x.k===q).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));return box(...(a.length?a.map(x=>{
   const c=[];if(q==='p'){const b=el('button',{},'Copia');b.onclick=()=>{const ta=document.createElement('textarea');ta.value=x.t;document.body.append(ta);ta.select();try{document.execCommand('copy');b.textContent='Copiato'}catch(_){}ta.remove()};c.push(b)}
@@ -652,10 +650,7 @@ function scuola(){
    h2('Media voti · ' + selMese.n),
    box(el('div',{style:'padding:10px 0'}, ...summaryCards)),
    ...(scuolaMonthIdx===0?[h2('Vacanze di Natale'),mut(XMAS.filter((_,i)=>S.t['natale.'+i]).length+' giorni fatti su '+XMAS.length),box(...XMAS.map(([a,b],i)=>check('natale.'+i,a+' · '+b)))]:[]),
-   h2('Aggiungi voto'),box(vf),
-   h2('Aggiungi ripasso'),box(rf),
-   h2('Aggiungi compito rapido'),box(cf),
-   h2('Aggiungi (tutti i tipi)'),box(f),
+   h2('Aggiungi'),box(f),
    h2('Verifiche e interrogazioni'),items('v'),
    h2('Compiti'),items('c'),
    h2('Voti'),items('g'),
