@@ -25,7 +25,6 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 .wk{display:flex;gap:5px}.wk label{display:grid;justify-items:center;font-size:11px;color:var(--mut)}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--acc)}
 .days{display:flex;gap:5px;overflow-x:auto;padding:8px 0}.days button{flex:none;width:44px}
-/* Stile Calendario mensile tipo Google Calendar */
 .cal-wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
 .cal-hd{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:6px 2px;border-right:1px solid var(--line);text-transform:uppercase}
@@ -42,6 +41,30 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 @media(max-width:480px){.cal-cell{min-height:68px;padding:3px 2px}.ev-pill{font-size:10px;padding:1px 3px}}
 form{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0}.full{grid-column:1/-1}
 textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{padding:4px 9px}
+
+/* Sezione Davide - RPG Style */
+.hero-card{border-radius:16px;padding:18px 16px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--rarity-col,#64748b);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rarity-col,#64748b) 28%,var(--card)),var(--card) 75%);box-shadow:0 0 28px color-mix(in srgb,var(--rarity-col,#64748b) 35%,transparent);transition:all .4s ease}
+.rarity-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--rarity-col,#64748b);box-shadow:0 2px 10px color-mix(in srgb,var(--rarity-col,#64748b) 50%,transparent)}
+.avatar-stage{position:relative;width:210px;height:255px;margin:12px auto 6px;display:grid;place-items:center}
+.avatar-aura{position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rarity-col,#64748b) 55%,transparent) 0%,transparent 70%);filter:blur(10px);opacity:var(--aura-op,.15);animation:auraPulse 2.8s ease-in-out infinite}
+@keyframes auraPulse{0%,100%{transform:scale(.95);opacity:var(--aura-op,.2)}50%{transform:scale(1.08);opacity:calc(var(--aura-op,.2) + .22)}}
+.avatar-svg{position:relative;z-index:2;width:190px;height:245px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35)) saturate(var(--sat,1))}
+.hp-wrap{margin:12px 0 6px;text-align:left}
+.hp-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:4px;letter-spacing:.02em}
+.hp-bar{height:20px;background:rgba(15,23,42,.2);border:2px solid rgba(15,23,42,.35);border-radius:999px;overflow:hidden;position:relative}
+.hp-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--hp-a,#22c55e),var(--hp-b,#4ade80));transition:width .5s ease;box-shadow:inset 0 2px 4px rgba(255,255,255,.35)}
+.xp-bar{height:10px;background:rgba(15,23,42,.18);border-radius:999px;overflow:hidden;margin-top:4px}
+.xp-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899);transition:width .5s ease}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;margin-top:8px}
+.badge-item{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;transition:transform .2s}
+.badge-item.unlocked{border-color:var(--rarity-col,var(--acc));background:color-mix(in srgb,var(--rarity-col,var(--acc)) 10%,var(--card));box-shadow:0 3px 10px color-mix(in srgb,var(--rarity-col,var(--acc)) 18%,transparent)}
+.badge-item.locked{opacity:.48;filter:grayscale(.9)}
+.badge-ico{font-size:24px;line-height:1.2}
+.badge-name{font-size:12px;font-weight:700;margin-top:4px}
+.badge-sub{font-size:10px;color:var(--mut);margin-top:2px}
+.hist-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist-row:last-child{border:0}
+.hist-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -126,7 +149,7 @@ function seed(){
  {k:'c',m:'Matematica',t:'Ripassare le proprietà delle potenze',d:'2027-01-06'},
  {k:'c',m:'Fisica',t:'Ripassare i vettori e studiare gli argomenti nuovi',d:'2027-01-06'},
  {k:'p',m:'Tutor di studio',t:PROMPT,d:''}];
- return {start:1480,tx,sc,t,week:{},events:{},journal:{},deadlines:[]};
+ return {start:1480,tx,sc,t,week:{},events:{'2026-12-26':[{id:'e1',time:'10:00',title:'Chimica + Biologia'}],'2027-01-07':[{id:'e2',time:'08:00',title:'Verifica Storia'}]},journal:{},deadlines:[]};
 }
 const KEY='percorso2027';let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -135,10 +158,10 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('
 const $=id=>document.getElementById(id);
 function el(tag,p,...c){const e=document.createElement(tag);Object.assign(e,p||{});e.append(...c);return e}
 const pad=n=>String(n).padStart(2,'0'),isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const now=new Date(),iso=isoOf(now),wd=(now.getDay()+6)%7;
+const now=new Date(),iso=isoOf(now);
 const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'}),num=s=>parseFloat(String(s).replace(',','.'));
 const itd=d=>d?d.split('-').reverse().join('/'):'Senza data';
-let tab='Agenda',mi=Math.max(0,M.findIndex(m=>m.k===iso.slice(0,7))),day=now.getDate();
+let tab='Davide',mi=Math.max(0,M.findIndex(m=>m.k===iso.slice(0,7))),day=now.getDate();
 const box=(...c)=>el('div',{className:'box'},...c),h2=t=>el('h2',{},t),mut=t=>el('div',{className:'mut'},t);
 const row=(a,b,...c)=>el('div',{className:'row'},...(a?[el('small',{},a)]:[]),el('span',{},b),...c);
 function tick(key){const c=el('input',{type:'checkbox',checked:!!S.t[key]});c.onchange=()=>{if(c.checked)S.t[key]=true;else delete S.t[key];save();render()};return c}
@@ -146,6 +169,214 @@ const check=(key,text)=>el('label',{className:'row'},tick(key),el('span',{},text
 function bar(p){const i=el('i');i.style.width=Math.max(0,Math.min(100,p))+'%';return el('div',{className:'bar'},i)}
 function del(list,x){const b=el('button',{className:'del',textContent:'×'});b.setAttribute('aria-label','Elimina');b.onclick=()=>{if(confirm('Eliminare questa voce?')){list.splice(list.indexOf(x),1);save();render()}};return b}
 function field(tag,label,p,opts){const e=el(tag,p);e.setAttribute('aria-label',label);(opts||[]).forEach(([v,t])=>e.append(el('option',{value:v},t)));return e}
+
+function calcMonthStats(mIdx){
+ const m=M[mIdx];
+ const [y,mm]=m.k.split('-').map(Number);
+ const last=new Date(y,mm,0).getDate();
+ const first=mIdx===0?7:1;
+ let dTot=0,dDone=0,perfectDays=0;
+ for(let g=first;g<=last;g++){
+   const list=m.d.map((x,i)=>Array.isArray(x)?[i,...x]:[i,x,1,31]).filter(x=>g>=x[2]&&g<=x[3]);
+   if(!list.length)continue;
+   const done=list.filter(x=>S.t[m.k+'.d'+x[0]+'.'+g]).length;
+   dTot+=list.length;dDone+=done;
+   if(done===list.length)perfectDays++;
+ }
+ const depStats={};
+ let wmTot=0,wmDone=0;
+ for(const [code,name] of Object.entries(DEP)){
+   const wks=mIdx===0&&code==='A'?[3,4]:[1,2,3,4];
+   const w=m.w.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code);
+   const o=m.m.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code);
+   const keys=[...w.flatMap(x=>wks.map(q=>m.k+'.w'+x[2]+'.'+q)),...o.map(x=>m.k+'.m'+x[2])];
+   const done=keys.filter(k=>S.t[k]).length;
+   wmTot+=keys.length;wmDone+=done;
+   depStats[code]={name,done,tot:keys.length,pct:keys.length?Math.round(done/keys.length*100):0};
+ }
+ const tot=dTot+wmTot,done=dDone+wmDone;
+ const pct=tot?Math.round(done/tot*100):0;
+ const hpPct=tot?Math.max(0,Math.min(100,Math.round(done/tot*100))):0;
+ return {m,dTot,dDone,perfectDays,wmTot,wmDone,tot,done,pct,hpPct,depStats};
+}
+
+function getRarity(pct){
+ if(pct>=90)return {lvl:5,name:'Leggendario',col:'#eab308',hpA:'#f59e0b',hpB:'#fde047',aura:0.85,sat:1.25};
+ if(pct>=75)return {lvl:4,name:'Epico',col:'#a855f7',hpA:'#9333ea',hpB:'#d8b4fe',aura:0.65,sat:1.15};
+ if(pct>=50)return {lvl:3,name:'Raro',col:'#3b82f6',hpA:'#2563eb',hpB:'#60a5fa',aura:0.45,sat:1.05};
+ if(pct>=25)return {lvl:2,name:'Non Comune',col:'#10b981',hpA:'#059669',hpB:'#34d399',aura:0.30,sat:0.95};
+ return {lvl:1,name:'Comune',col:'#64748b',hpA:'#475569',hpB:'#94a3b8',aura:0.12,sat:0.78};
+}
+
+function buildBadges(st){
+ const ds=st.depStats;
+ const list=[
+   {ico:'📚',name:'Scuola & TOLC',sub:(ds.S?.pct||0)+'% completato',ok:(ds.S?.pct||0)>=60},
+   {ico:'🇬🇧',name:'Inglese B2',sub:(ds.I?.pct||0)+'% completato',ok:(ds.I?.pct||0)>=60},
+   {ico:'🤖',name:'AI Builder',sub:(ds.A?.pct||0)+'% completato',ok:(ds.A?.pct||0)>=60},
+   {ico:'💰',name:'Finanza Pro',sub:(ds.F?.pct||0)+'% completato',ok:(ds.F?.pct||0)>=60},
+   {ico:'📖',name:'Lettura',sub:(ds.L?.pct||0)+'% completato',ok:(ds.L?.pct||0)>=60},
+   {ico:'⚽',name:'Corpo & Sport',sub:(ds.C?.pct||0)+'% completato',ok:(ds.C?.pct||0)>=60},
+   {ico:'🔥',name:'Giorno Perfetto',sub:st.perfectDays+' gg al 100%',ok:st.perfectDays>=1},
+   {ico:'👑',name:'Mese Leggendario',sub:'Obiettivo: ≥ 90%',ok:st.pct>=90}
+ ];
+ return list;
+}
+
+function buildDavideSVG(rar){
+ const ns='http://www.w3.org/2000/svg';
+ const s=document.createElementNS(ns,'svg');
+ s.setAttribute('viewBox','0 0 200 260');
+ s.setAttribute('class','avatar-svg');
+ const glow=rar.lvl>=3;
+ const crown=rar.lvl>=5;
+ const sparks=rar.lvl>=4;
+ s.innerHTML=`
+  <defs>
+    <linearGradient id="hoodGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${rar.lvl>=4?'#1e1b4b':'#18181b'}"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${rar.col}"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <!-- Ombra a terra -->
+  <ellipse cx="100" cy="242" rx="46" ry="9" fill="rgba(0,0,0,0.28)"/>
+  ${glow?`<ellipse cx="100" cy="242" rx="56" ry="12" fill="none" stroke="${rar.col}" stroke-width="2.5" opacity="0.8"/>`:''}
+  ${sparks?`<circle cx="38" cy="70" r="3" fill="${rar.col}" opacity="0.9"/><circle cx="164" cy="92" r="3.5" fill="${rar.col}" opacity="0.85"/><circle cx="48" cy="175" r="2.5" fill="${rar.col}" opacity="0.8"/><circle cx="155" cy="160" r="2.5" fill="${rar.col}" opacity="0.9"/>`:''}
+  <!-- Scarpe / Calze chiare -->
+  <path d="M68 228 h24 a6 6 0 0 1 6 6 v4 a4 4 0 0 1 -4 4 h-28 a4 4 0 0 1 -4 -4 v-4 a6 6 0 0 1 6 -6z" fill="#e5e7eb" stroke="#0f172a" stroke-width="2"/>
+  <path d="M108 228 h24 a6 6 0 0 1 6 6 v4 a4 4 0 0 1 -4 4 h-28 a4 4 0 0 1 -4 -4 v-4 a6 6 0 0 1 6 -6z" fill="#e5e7eb" stroke="#0f172a" stroke-width="2"/>
+  <!-- Pantaloni larghi neri stile foto -->
+  <path d="M72 152 h56 l10 78 h-26 l-12 -52 l-12 52 h-26z" fill="#111827" stroke="${glow?rar.col:'#030712'}" stroke-width="${glow?'2':'1.8'}" stroke-linejoin="round"/>
+  <!-- Braccia felpa -->
+  <path d="M66 86 l-22 68 l18 6 l18 -56" fill="url(#hoodGrad)" stroke="${glow?rar.col:'#030712'}" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M134 86 l22 68 l-18 6 l-18 -56" fill="url(#hoodGrad)" stroke="${glow?rar.col:'#030712'}" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Mani -->
+  <circle cx="52" cy="163" r="8" fill="#d9a684" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="148" cy="163" r="8" fill="#d9a684" stroke="#0f172a" stroke-width="1.6"/>
+  <!-- Busto felpa con cappuccio -->
+  <path d="M66 82 q34 -14 68 0 l6 72 h-80z" fill="url(#hoodGrad)" stroke="${glow?rar.col:'#030712'}" stroke-width="${glow?'2.2':'1.8'}" stroke-linejoin="round"/>
+  <!-- Zip centrale e dettagli bianchi stile sportivo -->
+  <line x1="100" y1="86" x2="100" y2="154" stroke="#334155" stroke-width="2"/>
+  <rect x="78" y="100" width="9" height="12" rx="2" fill="none" stroke="${rar.lvl>=3?rar.col:'#f8fafc'}" stroke-width="2"/>
+  <path d="M114 111 l6 -10 l6 10 M116 108 h8" fill="none" stroke="${rar.lvl>=3?rar.col:'#f8fafc'}" stroke-width="2" stroke-linecap="round"/>
+  <!-- Cappuccio / Collo -->
+  <path d="M78 78 q22 14 44 0 q6 -14 -2 -22 h-40 q-8 8 -2 22z" fill="#1f2937" stroke="#0f172a" stroke-width="1.6"/>
+  <rect x="91" y="64" width="18" height="20" rx="6" fill="#d9a684"/>
+  <!-- Testa / Viso -->
+  <ellipse cx="100" cy="48" rx="21" ry="24" fill="#d9a684" stroke="#0f172a" stroke-width="1.8"/>
+  <!-- Capelli scuri con frangia -->
+  <path d="M79 44 q-2 -24 21 -25 q23 1 21 25 q-6 -9 -14 -6 q-7 -4 -14 0 q-8 -3 -14 6z" fill="#18181b" stroke="#09090b" stroke-width="1.4"/>
+  <!-- Occhi e sopracciglia -->
+  <path d="M88 44 h9 M103 44 h9" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="92.5" cy="49" r="2.2" fill="#0f172a"/>
+  <circle cx="107.5" cy="49" r="2.2" fill="#0f172a"/>
+  <!-- Naso e bocca decisa -->
+  <path d="M100 50 v6 l-2 1" fill="none" stroke="#a16244" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M94 61 q6 3 12 0" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
+  ${crown?`<!-- Corona Leggendaria -->
+  <path d="M82 22 l6 -14 l12 9 l12 -9 l6 14 z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="100" cy="18" r="2.5" fill="#fff"/>`:''}
+ `;
+ return s;
+}
+
+function davide(){
+ const st=calcMonthStats(mi);
+ const rar=getRarity(st.pct);
+ const badges=buildBadges(st);
+ const unlockedCount=badges.filter(b=>b.ok).length;
+
+ // XP globale somma tutti i mesi completati (10 XP per ogni spunta fatta)
+ const allStats=M.map((_,idx)=>calcMonthStats(idx));
+ const totalDoneAll=allStats.reduce((a,x)=>a+x.done,0);
+ const totalXP=totalDoneAll*10;
+ const globalLvl=Math.floor(totalXP/250)+1;
+ const xpInLvl=totalXP%250;
+ const xpPct=Math.round((xpInLvl/250)*100);
+
+ const sel=field('select','Mese Davide',{className:'wide'},M.map((x,i)=>[i,x.n]));
+ sel.value=mi;
+ sel.onchange=()=>{mi=+sel.value;day=M[mi].k===iso.slice(0,7)?now.getDate():1;render()};
+
+ const hero=el('div',{className:'hero-card'});
+ hero.style.setProperty('--rarity-col',rar.col);
+ hero.style.setProperty('--aura-op',rar.aura);
+ hero.style.setProperty('--sat',rar.sat);
+ hero.style.setProperty('--hp-a',rar.hpA);
+ hero.style.setProperty('--hp-b',rar.hpB);
+
+ const stage=el('div',{className:'avatar-stage'},
+   el('div',{className:'avatar-aura'}),
+   buildDavideSVG(rar)
+ );
+
+ const hpWrap=el('div',{className:'hp-wrap'},
+   el('div',{className:'hp-head'},
+     el('span',{},'❤️ HEALTH BAR · ' + st.m.n),
+     el('span',{},st.hpPct + ' / 100 HP')
+   ),
+   el('div',{className:'hp-bar'},el('div',{className:'hp-fill',style:`width:${st.hpPct}%`})),
+   mut(`${st.done} obiettivi completati su ${st.tot} nel mese (${st.pct}%)`)
+ );
+
+ const xpWrap=el('div',{style:'text-align:left;margin-top:10px'},
+   el('div',{className:'hp-head',style:'font-size:12px'},
+     el('span',{},`⭐ LIVELLO GLOBALE ${globalLvl}`),
+     el('span',{},`${totalXP} XP totali (${xpInLvl}/250 al prossimo Lv.)`)
+   ),
+   el('div',{className:'xp-bar'},el('div',{className:'xp-fill',style:`width:${xpPct}%`}))
+ );
+
+ hero.append(
+   el('div',{className:'rarity-pill'},`LV. ${rar.lvl} · ${rar.name}`),
+   stage,
+   el('div',{style:'font-weight:800;font-size:19px;margin-top:2px'},'Davide'),
+   mut(st.m.s),
+   hpWrap,
+   xpWrap
+ );
+
+ const badgesEl=el('div',{className:'badges-grid'});
+ badgesEl.style.setProperty('--rarity-col',rar.col);
+ badges.forEach(b=>{
+   badgesEl.append(el('div',{className:'badge-item '+(b.ok?'unlocked':'locked')},
+     el('div',{className:'badge-ico'},b.ico),
+     el('div',{className:'badge-name'},b.name),
+     el('div',{className:'badge-sub'},b.ok?'Sbloccato · '+b.sub:b.sub)
+   ));
+ });
+
+ // Galleria Storico Badge di tutti i mesi
+ const histRows=allStats.map((ms,idx)=>{
+   const r=getRarity(ms.pct);
+   const bList=buildBadges(ms).filter(b=>b.ok);
+   const pill=el('span',{className:'hist-pill',style:`background:${r.col}`},`Lv.${r.lvl} ${r.name} · ${ms.pct}%`);
+   const rowEl=el('div',{className:'hist-row'},
+     el('div',{style:'min-width:0;flex:1'},
+       el('div',{style:'font-weight:700;font-size:14px'},ms.m.n + (idx===mi?' (aperto)':'')),
+       el('div',{className:'mut',style:'font-size:12px'},bList.length?bList.map(x=>x.ico+' '+x.name).join(' · '):'Nessun badge sbloccato')
+     ),
+     pill
+   );
+   rowEl.style.cursor='pointer';
+   rowEl.onclick=()=>{mi=idx;render();scrollTo(0,0)};
+   return rowEl;
+ });
+
+ return [
+   sel,
+   el('div',{style:'height:10px'}),
+   hero,
+   h2(`Medaglie di ${st.m.n} (${unlockedCount}/${badges.length})`),
+   badgesEl,
+   h2('Galleria Storico Badge'),
+   box(...histRows)
+ ];
+}
 
 let calMonthIdx = Math.max(0, M.findIndex(m => m.k === iso.slice(0,7)));
 let calDay = iso.slice(0,7) === M[calMonthIdx].k ? now.getDate() : 1;
@@ -171,7 +402,6 @@ function agenda(){
    render();
  };
 
- // Colori etichette eventi in stile Google Calendar
  const EV_COLORS = ['#0b8043','#d50000','#f6bf26','#039be5','#8e24aa','#e67c73'];
  const colorFor = (txt, idx) => {
    const s = (txt || '').toLowerCase();
@@ -411,7 +641,7 @@ function scuola(){
  ];
 }
 
-const TABS={Agenda:agenda,Finanze:finanze,Abitudini:abitudini,Scuola:scuola};
+const TABS={Davide:davide,Agenda:agenda,Finanze:finanze,Abitudini:abitudini,Scuola:scuola};
 function render(){
  const old=document.querySelector('.days'),sx=old?old.scrollLeft:null,y=scrollY;
  $('nav').replaceChildren(...Object.keys(TABS).map(k=>{const b=el('button',{},k);b.setAttribute('aria-pressed',k===tab);b.onclick=()=>{tab=k;render();scrollTo(0,0)};return b}));
