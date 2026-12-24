@@ -401,7 +401,8 @@ function abitudini(){
      el('div',{className:'dep-head'},
        el('span',{className:'dep-title'},name),
        el('span',{className:'dep-meta'},`${doneCnt}/${keys.length} · ${pct}%`)
-     )
+     ),
+     bar(pct)
    );
 
    if(wItems.length){
@@ -480,6 +481,26 @@ function scuola(){
    box(...(cs.length?cs.map(x=>row(itd(x.d),x.m+': '+x.t,del(S.sc,x))):[mut('Nessun compito in questo mese.')])),
    h2('Libreria prompt'),
    ...ps.map(x=>box(row('Prompt',x.m,del(S.sc,x)),el('pre',{style:'white-space:pre-wrap;font-size:13px;margin:8px 0'},x.t))),
+   ...(selKey==='2026-12'?[
+     h2('Programma vacanze di Natale (23/12 – 06/01)'),
+     box(...[
+       '23/12 · Storia: ultime 2 lezioni, prima parte (45 min) + Chimica: primo blocco di esercizi (45 min)',
+       '24/12 · Mattina: Filosofia, penultima lezione (45 min)',
+       '25/12 · Riposo',
+       '26/12 · Chimica: esercizi (45 min) + Matematica: regole delle potenze (30 min) + Biologia pag. 1–5',
+       '27/12 · Storia: seconda lezione (45 min) + Fisica: proprietà dei vettori (45 min) + Biologia pag. 6–10',
+       '28/12 · Filosofia: ultima lezione (45 min) + finire Chimica (45 min) + Biologia pag. 11–15',
+       '29/12 · Matematica: esercizi sulle potenze (40 min) + Fisica: argomenti nuovi (45 min) + Biologia pag. 16–20',
+       '30/12 · Informatica: argomento più difficile (40 min) + Fisica: esercizi sui vettori (30 min) + Biologia pag. 21–24',
+       '31/12 · Leggero, 30 min: controllare che Chimica sia completa',
+       '01/01 · Riposo',
+       '02/01 · Storia e Filosofia: ripasso con schema di 1 pagina (60 min) + Biologia pag. 25–28',
+       '03/01 · Matematica (30 min) + Informatica (30 min) + Biologia pag. 29–32',
+       '04/01 · Storia e Filosofia: interrogazione simulata con AI (45 min) + Fisica: argomenti nuovi (30 min) + Biologia pag. 33–36',
+       '05/01 · Mini test di Matematica e Fisica senza appunti (45 min) + Biologia pag. 37–40',
+       '06/01 · Storia e Filosofia: ripetere ad alta voce (45 min) + ripasso veloce di Biologia'
+     ].map((t,i)=>check('xmas.2026.'+i,t)))
+   ]:[]),
    h2('Aggiungi'),form
  );
  return out;
@@ -523,12 +544,30 @@ function agenda(){
    if(txt)S.journal[dayIso]=txt;else delete S.journal[dayIso];
    save();showToast('Journaling salvato');render();
  };
+ if(!Array.isArray(S.deadlines))S.deadlines=[];
+ const deadRows=S.deadlines.slice().sort((a,b)=>(a.d||'').localeCompare(b.d||''))
+   .map(dl=>row(itd(dl.d),dl.t,del(S.deadlines,dl)));
+ const dlDate=field('input','Data scadenza',{type:'date',value:iso});
+ const dlTitle=field('input','Titolo scadenza',{placeholder:'Es. Consegna relazione o verifica'});
+ const dlBtn=el('button',{className:'go full',textContent:'Aggiungi scadenza'});
+ const dlForm=el('form',{className:'box'},
+   ...(deadRows.length?deadRows:[el('div',{className:'row full'},mut('Nessuna scadenza inserita.'))]),
+   dlDate,dlTitle,dlBtn
+ );
+ dlForm.onsubmit=e=>{
+   e.preventDefault();
+   if(!dlTitle.value.trim())return;
+   S.deadlines.push({id:Date.now(),d:dlDate.value||iso,t:dlTitle.value.trim()});
+   save();showToast('Scadenza aggiunta');render();
+ };
  return [
    sel,
    el('div',{className:'cal-wrap'},grid),
    h2('Eventi '+itd(dayIso)),
    box(...(list.length?list.map(ev=>row(ev.time,ev.title,del(list,ev))):[mut('Nessun evento.')])),
    f,
+   h2('Scadenze'),
+   dlForm,
    h2('Journaling '+itd(dayIso)),
    jForm
  ];
@@ -538,6 +577,24 @@ function finanza(){
  const ent=S.tx.filter(x=>x.c==='Entrate').reduce((a,b)=>a+num(b.i),0);
  const usc=S.tx.filter(x=>x.c!=='Entrate').reduce((a,b)=>a+num(b.i),0);
  const saldo=num(S.start||0)+ent-usc;
+ const base=Math.max(0,num(S.start||0)+ent);
+ const buste=[
+   {key:'Fondo',label:'Fondo intoccabile (60%)',q:.6},
+   {key:'Obiettivi',label:'Obiettivi e B2 (20%)',q:.2},
+   {key:'Svago',label:'Svago e regali (20%)',q:.2,cats:['Svago','Regalo']}
+ ];
+ const busteBox=box(...buste.map(b=>{
+   const budget=base*b.q;
+   const cats=b.cats||[b.key];
+   const spent=S.tx.filter(x=>cats.includes(x.c)).reduce((a,x)=>a+num(x.i),0);
+   const left=budget-spent;
+   const pct=budget>0?Math.max(0,Math.min(100,(left/budget)*100)):0;
+   return el('div',{style:'padding:10px 0;border-bottom:1px solid var(--line)'},
+     el('div',{style:'font-weight:700'},b.label),
+     bar(pct),
+     mut(`Restano ${eur(left)} su ${eur(budget)} (spesi ${eur(spent)})`)
+   );
+ }));
  const d=field('input','Data',{type:'date',value:iso});
  const n=field('input','Descrizione',{placeholder:'Descrizione'});
  const c=field('select','Categoria',{},[['Entrate','Entrate'],['Fondo','Fondo'],['Obiettivi','Obiettivi'],['Svago','Svago'],['Regalo','Regalo']]);
@@ -548,6 +605,7 @@ function finanza(){
  f.onsubmit=e=>{e.preventDefault();if(!n.value.trim()||isNaN(num(i.value)))return;S.tx.push({d:d.value,n:n.value.trim(),c:c.value,i:num(i.value),p:p.value});save();render()};
  return [
    box(row('Saldo',el('span',{className:'big'},eur(saldo))),row('60/20/20',`Fondo ${eur(saldo*.6)} · Obiettivi ${eur(saldo*.2)} · Svago ${eur(saldo*.2)}`)),
+   h2('Le 3 buste'),busteBox,
    h2('Nuovo movimento'),f,
    h2('Movimenti'),box(...S.tx.slice().reverse().map(x=>row(itd(x.d),`${x.n} · ${x.c} · ${x.p}`,el('strong',{className:x.c==='Entrate'?'':'neg'},(x.c==='Entrate'?'+':'-')+eur(x.i)),del(S.tx,x))))
  ];
