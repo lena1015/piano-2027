@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-rev" content="2026-12-24-nav-sel">
+<meta name="app-rev" content="2026-12-24-scuola-split">
 <title>Percorso di crescita 2027</title>
 <style>
 :root{--bg:#eef3f0;--card:#fff;--fg:#14241d;--mut:#5b6d64;--line:#d3ded8;--acc:#0b7a4b;--on:#fff;--bad:#b3362b;color-scheme:light}
@@ -439,23 +439,25 @@ function scuola(){
  selM.value=scuolaMonthIdx;
  selM.onchange=()=>{scuolaMonthIdx=+selM.value;scuolaNote='';render()};
  const selKey=M[scuolaMonthIdx].k;
- const vs=S.sc.filter(x=>x.k==='v'&&(!x.d||x.d.startsWith(selKey)));
+ const allMonth=S.sc.filter(x=>(x.k==='v'||x.k==='g')&&(!x.d||x.d.startsWith(selKey)));
+ const vs=allMonth.filter(x=>x.k==='v'&&!(x.v!==undefined&&x.v!==''&&!isNaN(num(x.v))));
+ const gs=allMonth.filter(x=>x.k==='g'||(x.k==='v'&&x.v!==undefined&&x.v!==''&&!isNaN(num(x.v))));
  const cs=S.sc.filter(x=>x.k==='c'&&(!x.d||x.d.startsWith(selKey)));
  const ps=S.sc.filter(x=>x.k==='p');
- const nums=vs.map(x=>num(x.v)).filter(n=>!isNaN(n));
+ const nums=gs.map(x=>num(x.v)).filter(n=>!isNaN(n));
  const avg=nums.length?(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2):'—';
- const k=field('select','Tipo',{},[['v','Verifica / Voto'],['c','Compito'],['p','Prompt AI']]);
+ const k=field('select','Tipo',{},[['v','Verifica'],['g','Voto'],['c','Compito'],['p','Prompt AI']]);
  const materia=field('input','Materia',{placeholder:'Materia (es. Chimica)'});
  const titolo=field('input','Titolo',{placeholder:'Argomento o titolo'});
  const data=field('input','Data',{type:'date',value:selKey+'-01'});
- const voto=field('input','Voto',{placeholder:'Voto (opz.)',type:'number',step:'0.25',min:'1',max:'10'});
+ const voto=field('input','Voto',{placeholder:'Voto (se tipo = Voto)',type:'number',step:'0.25',min:'1',max:'10'});
  const add=el('button',{className:'go full',textContent:'Aggiungi'});
  const form=el('form',{className:'box'},k,materia,titolo,data,voto,add);
  form.onsubmit=e=>{
    e.preventDefault();
    if(!titolo.value.trim())return;
    const chosenDate=data.value||(selKey+'-01');
-   const item={k:k.value,m:materia.value.trim()||'Generale',t:titolo.value.trim(),d:chosenDate,v:voto.value.trim()};
+   const item={k:k.value,m:materia.value.trim()||'Generale',t:titolo.value.trim(),d:chosenDate,v:k.value==='g'?voto.value.trim():''};
    S.sc.push(item);
    if(item.k!=='p'&&chosenDate){
      const idx=M.findIndex(x=>chosenDate.startsWith(x.k));
@@ -470,8 +472,10 @@ function scuola(){
  if(scuolaNote)out.push(mut(scuolaNote));
  out.push(
    h2('Media mese: '+avg),
-   h2('Verifiche e voti'),
-   box(...(vs.length?vs.map(x=>row(itd(x.d),x.m+': '+x.t+(x.v?' ('+x.v+')':''),del(S.sc,x))):[mut('Nessuna verifica o voto in questo mese.')])),
+   h2('Verifiche'),
+   box(...(vs.length?vs.map(x=>row(itd(x.d),x.m+': '+x.t,del(S.sc,x))):[mut('Nessuna verifica in questo mese.')])),
+   h2('Voti'),
+   box(...(gs.length?gs.map(x=>row(itd(x.d),x.m+': '+x.t+(x.v?' ('+x.v+')':''),del(S.sc,x))):[mut('Nessun voto in questo mese.')])),
    h2('Compiti'),
    box(...(cs.length?cs.map(x=>row(itd(x.d),x.m+': '+x.t,del(S.sc,x))):[mut('Nessun compito in questo mese.')])),
    h2('Libreria prompt'),
