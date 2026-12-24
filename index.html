@@ -1,1039 +1,418 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Percorso di crescita 2027</title>
-  <meta name="theme-color" content="#0f172a" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-    .tab-active { background: #0f172a; color: #ffffff; }
-    .dark .tab-active { background: #3b82f6; color: #ffffff; }
-    @keyframes pulseAura {
-      0%, 100% { transform: scale(1); opacity: 0.55; }
-      50% { transform: scale(1.06); opacity: 0.85; }
-    }
-    .aura-pulse { animation: pulseAura 2.6s ease-in-out infinite; }
-    .xp-stripe {
-      background-image: linear-gradient(
-        45deg,
-        rgba(255,255,255,0.16) 25%,
-        transparent 25%,
-        transparent 50%,
-        rgba(255,255,255,0.16) 50%,
-        rgba(255,255,255,0.16) 75%,
-        transparent 75%,
-        transparent
-      );
-      background-size: 20px 20px;
-    }
-  </style>
-</head>
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
-  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Percorso di crescita 2027</title>
+<style>
+:root{--bg:#eef3f0;--card:#fff;--fg:#14241d;--mut:#5b6d64;--line:#d3ded8;--acc:#0b7a4b;--on:#fff;--bad:#b3362b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1713;--card:#17231d;--fg:#e6efea;--mut:#98aba1;--line:#2a3a32;--acc:#43c488;--on:#08130e;--bad:#ff8a7a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:18px 16px 48px}
+h1{font-size:26px;margin:0}h2{font-size:19px;margin:24px 0 8px}h3{font-size:15px;margin:14px 0 2px;color:var(--acc)}
+.mut{color:var(--mut);font-size:14px}.big{font-size:42px;font-weight:700}
+nav,.modes{display:flex;gap:6px;margin:12px 0}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:10}
+nav button,.modes button{flex:1;padding:10px 2px;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
+button{cursor:pointer}button[aria-pressed=true],.go{background:var(--acc);color:var(--on);font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row>span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.row>small{width:92px;flex:none;color:var(--mut)}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.wk{display:flex;gap:5px}.wk label{display:grid;justify-items:center;font-size:11px;color:var(--mut)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.days{display:flex;gap:5px;overflow-x:auto;padding:8px 0}.days button{flex:none;width:44px}
+.cal-wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
+.cal-hd{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:6px 2px;border-right:1px solid var(--line);text-transform:uppercase}
+.cal-hd:last-child{border-right:0}
+.cal-cell{min-height:82px;padding:4px 3px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--card);text-align:left;min-width:0;transition:background .15s}
+.cal-cell:nth-child(7n){border-right:0}
+.cal-cell:hover{background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.cal-cell.sel{background:color-mix(in srgb,var(--acc) 12%,var(--card));outline:2px solid var(--acc);outline-offset:-2px;z-index:1}
+.cal-cell.other{opacity:.45;background:var(--bg);cursor:default}
+.cal-num{align-self:center;font-size:12px;font-weight:600;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;margin-bottom:2px}
+.cal-cell.today .cal-num{background:#1a73e8;color:#fff;font-weight:700}
+.ev-pill{display:block;font-size:11px;line-height:1.25;font-weight:600;padding:2px 5px;border-radius:4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-more{font-size:10px;color:var(--mut);font-weight:600;padding:0 3px}
+@media(max-width:480px){.cal-cell{min-height:68px;padding:3px 2px}.ev-pill{font-size:10px;padding:1px 3px}}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0}.full{grid-column:1/-1}
+textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{padding:4px 9px}
 
-    <!-- Header -->
-    <header class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-lg border border-slate-800">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 mb-2">
-            ★ Roadmap 2026–2027 • 18 Anni: 15 Aprile 2027
-          </span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Percorso di crescita 2027</h1>
-          <p class="text-slate-300 text-sm mt-0.5">Abitudini • Scuola • Davide RPG • Agenda • Finanza 60/20/20</p>
-        </div>
-        <div class="flex items-center gap-2">
+/* Sezione Davide - RPG Style */
+.hero-card{border-radius:16px;padding:18px 16px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--rarity-col,#64748b);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rarity-col,#64748b) 28%,var(--card)),var(--card) 75%);box-shadow:0 0 28px color-mix(in srgb,var(--rarity-col,#64748b) 35%,transparent);transition:all .4s ease}
+.rarity-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--rarity-col,#64748b);box-shadow:0 2px 10px color-mix(in srgb,var(--rarity-col,#64748b) 50%,transparent)}
+.avatar-stage{position:relative;width:210px;height:255px;margin:12px auto 6px;display:grid;place-items:center}
+.avatar-aura{position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rarity-col,#64748b) 55%,transparent) 0%,transparent 70%);filter:blur(10px);opacity:var(--aura-op,.15);animation:auraPulse 2.8s ease-in-out infinite}
+@keyframes auraPulse{0%,100%{transform:scale(.95);opacity:var(--aura-op,.2)}50%{transform:scale(1.08);opacity:calc(var(--aura-op,.2) + .22)}}
+.avatar-svg{position:relative;z-index:2;width:190px;height:245px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35)) saturate(var(--sat,1))}
+.hp-wrap{margin:12px 0 6px;text-align:left}
+.hp-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:4px;letter-spacing:.02em}
+.hp-bar{height:20px;background:rgba(15,23,42,.2);border:2px solid rgba(15,23,42,.35);border-radius:999px;overflow:hidden;position:relative}
+.hp-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--hp-a,#22c55e),var(--hp-b,#4ade80));transition:width .5s ease;box-shadow:inset 0 2px 4px rgba(255,255,255,.35)}
+.xp-bar{height:10px;background:rgba(15,23,42,.18);border-radius:999px;overflow:hidden;margin-top:4px}
+.xp-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899);transition:width .5s ease}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;margin-top:8px}
+.badge-item{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;transition:transform .2s}
+.badge-item.unlocked{border-color:var(--rarity-col,var(--acc));background:color-mix(in srgb,var(--rarity-col,var(--acc)) 10%,var(--card));box-shadow:0 3px 10px color-mix(in srgb,var(--rarity-col,var(--acc)) 18%,transparent)}
+.badge-item.locked{opacity:.48;filter:grayscale(.9)}
+.badge-ico{font-size:24px;line-height:1.2}
+.badge-name{font-size:12px;font-weight:700;margin-top:4px}
+.badge-sub{font-size:10px;color:var(--mut);margin-top:2px}
+.hist-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist-row:last-child{border:0}
+.hist-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Percorso di crescita 2027</h1>
+<div class="mut">Dicembre 2026 – Settembre 2027</div>
+<nav id="nav"></nav>
+<div id="app"></div>
+<h2>Copia di sicurezza</h2>
+<div class="modes"><button id="exp">Esporta dati</button><button id="imp">Importa dati</button></div>
+<input id="file" type="file" accept=".json" hidden>
+</main>
+<script>
+const DEP={S:'Scuola e TOLC',I:'Inglese B2',A:'AI',F:'Finanza',L:'Lettura',C:'Corpo e sport',V:'Autonomia e lavoro'};
+const Z='Zero telefono primi 15 min al risveglio';
+const AIW=['Formula 7+3 per 5 giorni: 7 min di prova, 3 righe di appunti','Libreria prompt: salvare o migliorare 1 prompt','AI tutor: 1 interrogazione simulata (scuola, B2 o TOLC)',"Controllare 1 risposta dell'AI su libro o fonte affidabile"];
+const SW=['Aggiornare registro verifiche, voti e compiti (domenica)','Ripassare gli argomenti segnati prima di ogni verifica'];
 const M=[
-{k:'2026-12',n:'Dicembre 2026',s:'3 fasi: scuola, vacanze, sbarra (4 sedute) e corsa (2 sedute)',
+{k:'2026-12',n:'Dicembre 2026',s:'3 fasi: scuola, vacanze, sbarra e B2',
  d:[[Z,7,21],["3 serie piegamenti + 2x45'' plank",7,21],['Allenamento calcio (o 20 min tecnica)',7,21],['90-120 min studio (media ≥ 8)',7,21],['1 episodio di educazione finanziaria',7,21],['Podcast 10 min B2 (scheda lampo)',7,21],['20 min lettura romanzi (+ Doc Google)',7,21],['Niente bibite gassate',7,21],
  ['Fare compiti delle vacanze',22,24],['Piegamenti mattutini + core',22,24],['10 min Video & Appunti AI (prompt & Claude)',22,24],['50 pagine de "Il giro del mondo in 80 giorni"',22,24],
- ['Sbarra + piegamenti — Seduta 1/4 (25 Dic: negative lente + 3x pieg.)',25,25],
- ['Corsa leggera 20-25 min + mobilità — Seduta 1/2 (26 Dic)',26,26],
- ['Sbarra + piegamenti — Seduta 2/4 (27 Dic: negative lente + 3x pieg.)',27,27],
- ['Sbarra + piegamenti — Seduta 3/4 (28 Dic: volume leggero + core)',28,28],
- ['Corsa / scatti brevi 6x60m + stretching — Seduta 2/2 (29 Dic)',29,29],
- ['Sbarra + piegamenti — Seduta 4/4 (30 Dic: tecnica pulita + 3x pieg.)',30,30],
- ['30-40 min libro B2 (1 unità/giorno)',25,31],['20-30 min lettura Atomic Habits',25,31],['20 min libro AI biblioteca + 10 min video AI',25,31],['15 min Educazione Finanziaria',25,31],['15 min teoria Patente B (segnali / libro)',25,31]],
- w:[['S',"Chiudere verifiche di dicembre verso l'8"],['C','Stop bibite gassate'],['C','Completare 4 sedute sbarra/piegamenti (25, 27, 28, 30 Dic) + 2 corsa (26, 29 Dic)'],['F','Tracciare entrate/uscite'],['V','Mettere 5-10 oggetti su Vinted/Subito (con genitori)'],['V','Patente B: leggere 2 capitoli libro teoria + 1 quiz base'],['S','TOLC: annotare 2-3 facoltà possibili e tipo di TOLC richiesto']],
- m:[['C','Sbarra installata e routine 4+2 avviata'],['I','Prime 6-7 unità B2 completate'],['L','Primi capitoli Atomic Habits e libro AI letti'],['L','Biblioteca: restituire libri e prendere libro AI'],['A','Chiedere 5 domande sul libro AI e verificarne 2'],['V','Patente B: primi capitoli teoria studiati e schedati']]},
+ ['Sbarra + piegamenti 4x/sett. (negative lente)',25,31],['2x/sett. corsa leggera / scatti brevi',25,31],['30-40 min libro B2 (1 unità/giorno)',25,31],['20-30 min lettura Atomic Habits',25,31],['20 min libro AI biblioteca + 10 min video AI',25,31],['15 min Educazione Finanziaria',25,31]],
+ w:[['S',"Chiudere verifiche di dicembre verso l'8"],['C','Stop bibite gassate'],['F','Tracciare entrate/uscite'],['V','Mettere 5-10 oggetti su Vinted/Subito (con genitori)']],
+ m:[['C','Sbarra installata e routine avviata'],['I','Prime 6-7 unità B2 completate'],['L','Primi capitoli Atomic Habits e libro AI letti'],['L','Biblioteca: restituire libri e prendere libro AI'],['A','Chiedere 5 domande sul libro AI e verificarne 2']]},
 {k:'2027-01',n:'Gennaio 2027',s:"Ritmo sbarra, media dell'8, AI e finanza",
- d:[Z,'Sbarra + piegamenti 4x/sett.','Calcio + 10 min stretching','2h studio scolastico (media ≥ 8)','25-30 min libro B2 + 1 podcast 10 min','10 min Video & Appunti AI (Claude)','20 min lettura serale (+ Doc Google)','Gaming max 60 min post-doveri','15 min teoria Patente B + 1 quiz da app'],
- w:[['L','Proseguire libro AI biblioteca'],['I','1 Writing B2 con prompt esaminatore + 2 min Speaking'],['F','20 min Finanza (inflazione) + check 60/20/20'],['S','TOLC: 1h weekend su 3 facoltà, struttura prove e test diagnostico'],['V','Patente B: studiare 2-3 capitoli teoria + ripasso errori quiz'],['V','Autonomia: preparare 1 pasto completo o gestire 1 commissione']],
- m:[['S','Pagella di metà anno con media ≥ 8'],['S','TOLC: scelta definita delle facoltà e sezioni del test'],['I','15 unità totali libro B2 completate'],['C','Prima trazione completa pulita (o +30% rip.)'],['L','Metà libro AI completata'],['A','Writing B2: correzione AI e lista dei 3 errori ricorrenti'],['V','Patente B: 25% libro teoria completato']]},
+ d:[Z,'Sbarra + piegamenti 4x/sett.','Calcio + 10 min stretching','2h studio scolastico (media ≥ 8)','25-30 min libro B2 + 1 podcast 10 min','10 min Video & Appunti AI (Claude)','20 min lettura serale (+ Doc Google)','Gaming max 60 min post-doveri'],
+ w:[['L','Proseguire libro AI biblioteca'],['I','1 Writing B2 con prompt esaminatore + 2 min Speaking'],['F','20 min Finanza (inflazione) + check 60/20/20'],['S','1h weekend su 3 facoltà universitarie e TOLC']],
+ m:[['S','Pagella di metà anno con media ≥ 8'],['I','15 unità totali libro B2 completate'],['C','Prima trazione completa pulita (o +30% rip.)'],['L','Metà libro AI completata'],['A','Writing B2: correzione AI e lista dei 3 errori ricorrenti']]},
 {k:'2027-02',n:'Febbraio 2027',s:'Accelerazione B2, interesse composto e prompting',
- d:[Z,'Sbarra + piegamenti + core','Allenamento calcio','2h studio scolastico','30 min libro B2 (Use of English)','10 min Video & Appunti AI (Prompting)','20 min lettura (+ Graded Reader B1/B2)','15-20 min teoria Patente B + 1 scheda quiz'],
- w:[['L','Finire libro AI e riportare appunti su Doc Google'],['I','1 sessione Speaking vocale con AI'],['F','20 min Finanza (interesse composto & asset)'],['V','Cucinare 1 piatto sano in autonomia'],['V','Patente B: 3 schede quiz senza errori gravi + ripasso segnaletica'],['S','TOLC: 30 min ripasso Matematica/Logica base (sezioni chiave)']],
- m:[['C','Raddoppiare trazioni consecutive vs Natale'],['I','25+ unità B2 completate'],['F','150-250 € nel Fondo Intoccabile'],['A',"Simulare l'interesse composto su Fogli Google con l'AI"],['V','Patente B: 50% libro teoria completato'],['V','Autonomia: inventario oggetti venduti e 30 € extra da casa']]},
+ d:[Z,'Sbarra + piegamenti + core','Allenamento calcio','2h studio scolastico','30 min libro B2 (Use of English)','10 min Video & Appunti AI (Prompting)','20 min lettura (+ Graded Reader B1/B2)'],
+ w:[['L','Finire libro AI e riportare appunti su Doc Google'],['I','1 sessione Speaking vocale con AI'],['F','20 min Finanza (interesse composto & asset)'],['V','Cucinare 1 piatto sano in autonomia']],
+ m:[['C','Raddoppiare trazioni consecutive vs Natale'],['I','25+ unità B2 completate'],['F','150-250 € nel Fondo Intoccabile'],['A',"Simulare l'interesse composto su Fogli Google con l'AI"]]},
 {k:'2027-03',n:'Marzo 2027',s:'Grease the Groove, pre-18 anni, AI e budget',
- d:[Z,'Grease the Groove alla sbarra','Allenamento calcio','2h studio scolastico','30 min libro B2 + scheda podcast','10 min Video & Appunti AI','20 min lettura serale','20 min Patente B (1 scheda quiz/giorno + ripasso errori)'],
- w:[['S','TOLC: 1 mini-simulazione (Matematica/Logica) + analisi errori'],['F','20 min Finanza (conti under 30, carte, costi)'],['I','1 simulazione Reading/Listening B2'],['V','Patente B: 3 capitoli difficili (precedenze, incroci, velocità)'],['V','Autonomia: lista 5 aziende/camp/bar sportivi per estate']],
- m:[['V','Scegliere conto gratuito da aprire ad aprile'],['V','Bozza CV/messaggio per camp estivi e lavori stagionali'],['V','Patente B: 75% libro teoria completato'],['L','Completare 1 romanzo sul Doc Google'],['F','Fondo Intoccabile verso 250-350 €'],['A','Trasformare un PDF di appunti in un quiz stile TOLC']]},
+ d:[Z,'Grease the Groove alla sbarra','Allenamento calcio','2h studio scolastico','30 min libro B2 + scheda podcast','10 min Video & Appunti AI','20 min lettura serale'],
+ w:[['S','Esplorare impatto AI su facoltà + quiz TOLC'],['F','20 min Finanza (conti under 30, carte, costi)'],['I','1 simulazione Reading/Listening B2']],
+ m:[['V','Scegliere conto gratuito da aprire ad aprile'],['V','Bozza CV/messaggio per camp estivi'],['L','Completare 1 romanzo sul Doc Google'],['F','Fondo Intoccabile verso 250-350 €'],['A','Trasformare un PDF di appunti in un quiz stile TOLC']]},
 {k:'2027-04',n:'Aprile 2027',s:'15 aprile: 18 anni. Simulazioni B2, SPID e conto',
- d:[Z,'Sbarra / piegamenti / calcio','2h studio scolastico','30 min simulazioni cronometrate B2','10 min Video & Appunti AI (automazioni)','20 min lettura serale','Tracciamento spese & 60/20/20','20 min Patente B (2 schede quiz cronometrate)'],
- w:[['V','Rifinare CV e colloqui lavori estivi con AI + inviare 1-2 candidature'],['F','20 min Finanza (buste paga, tasse, occasionali)'],['V',"Patente B: simulazioni d'esame complete (obiettivo ≤ 3 errori)"],['S','TOLC: 1 sezione a settimana cronometrata + scheda errori']],
- m:[['V','Aprire conto corrente gratuito'],['V','Attivare SPID'],['V','Inviare disponibilità a 5+ camp estivi/lavori'],['V','Patente B: libro teoria completato al 100% e iscrizione autoscuola/foglio rosa'],['I','Simulazioni B2 sopra soglia sicurezza'],['A','Migliorare la bozza del CV e provare 1 colloquio simulato']]},
+ d:[Z,'Sbarra / piegamenti / calcio','2h studio scolastico','30 min simulazioni cronometrate B2','10 min Video & Appunti AI (automazioni)','20 min lettura serale','Tracciamento spese & 60/20/20'],
+ w:[['V','Rifinare CV e colloqui lavori estivi con AI'],['F','20 min Finanza (buste paga, tasse, occasionali)']],
+ m:[['V','Aprire conto corrente gratuito'],['V','Attivare SPID'],['V','Inviare disponibilità camp estivi/lavori'],['I','Simulazioni B2 sopra soglia sicurezza'],['A','Migliorare la bozza del CV e provare 1 colloquio simulato']]},
 {k:'2027-05',n:'Maggio 2027',s:'Certificazione B2, chiusura 4ª e basi investimento',
- d:[Z,'Mantenimento sbarra + piegamenti + calcio','2-2,5h studio verifiche finali','Ripasso leggero B2 (vocaboli/phrasal verbs)','10 min Video & Appunti AI','20 min lettura serale','15-20 min quiz Patente B (solo simulazioni ufficiali)'],
- w:[['I','AI come tutor pre-verifica + 1 Speaking B2'],['F','20 min Finanza (azioni, obbligazioni, ETF teoria)'],['V','Confermare lavoro estivo / camp calcio (orari e compenso)'],['V','Patente B: 3-4 simulazioni consecutive promosse (≤ 3 errori)'],['S','TOLC: 1 quiz diagnostico completo con punteggio registrato']],
- m:[['I','Certificazione ufficiale Inglese B2'],['S','Chiudere 4ª superiore con media ≥ 8'],['S','Primi 2 quiz diagnostici TOLC completati'],['V','Patente B: esame di teoria superato (o data prenotata)'],['V','Lavoro estivo confermato per giugno/luglio'],['F','Fondo Intoccabile a 350-450 €'],['A','Ripasso orale di 2 materie con AI come interrogatore']]},
+ d:[Z,'Mantenimento sbarra + piegamenti + calcio','2-2,5h studio verifiche finali','Ripasso leggero B2 (vocaboli/phrasal verbs)','10 min Video & Appunti AI','20 min lettura serale'],
+ w:[['I','AI come tutor pre-verifica + 1 Speaking B2'],['F','20 min Finanza (azioni, obbligazioni, ETF teoria)'],['V','Confermare lavoro estivo / camp calcio']],
+ m:[['I','Certificazione ufficiale Inglese B2'],['S','Chiudere 4ª superiore con media ≥ 8'],['S','Primi quiz diagnostici TOLC'],['F','Fondo Intoccabile a 350-450 €'],['A','Ripasso orale di 2 materie con AI come interrogatore']]},
 {k:'2027-06',n:'Giugno 2027',s:'Estate di vantaggio, cassa e AI pratica',
- d:['Sveglia entro le 8:30','90 min preparazione TOLC (teoria + esercizi mirati)','45 min sbarra avanzata / conditioning','Turno lavoro estivo / camp calcio','10 min Video & Appunti AI (TOLC/progetti)','20 min lettura serale','Gaming 21:30-22:30'],
- w:[['A','Elements of AI + analisi errori TOLC con AI'],['F','20 min Finanza (primo incasso + 60/20/20)'],['S','TOLC: 1 simulazione completa cronometrata + revisione errori'],['V','Patente B: guide pratiche / teoria se non ancora superata'],['V','Autonomia: registrare ore lavorate e compenso netto']],
- m:[['F','Incassare primi 250-400 € estivi'],['S','Primo giro teoria TOLC completato al 100%'],['S','4 simulazioni TOLC archiviate con punteggio'],['V','Patente B: foglio rosa attivo e prime guide fatte'],['L','Aggiornare Doc Google con 1 nuovo libro'],['A',"Analizzare gli errori TOLC in un Foglio con l'AI"]]},
+ d:['Sveglia entro le 8:30','90 min preparazione TOLC','45 min sbarra avanzata / conditioning','Turno lavoro estivo / camp calcio','10 min Video & Appunti AI (TOLC/progetti)','20 min lettura serale','Gaming 21:30-22:30'],
+ w:[['A','Elements of AI + analisi errori TOLC con AI'],['F','20 min Finanza (primo incasso + 60/20/20)']],
+ m:[['F','Incassare primi 250-400 € estivi'],['S','Primo giro teoria TOLC completato'],['L','Aggiornare Doc Google con 1 nuovo libro'],['A',"Analizzare gli errori TOLC in un Foglio con l'AI"]]},
 {k:'2027-07',n:'Luglio 2027',s:'Picco lavorativo e simulazioni',
- d:['Sveglia entro le 8:30','90 min TOLC (sezioni deboli) + C1 passivo','Allenamento atletico / sbarra','Lavoro estivo / camp / ripetizioni B2','10 min Video & Appunti AI','2L acqua e 8h sonno'],
- w:[['S','TOLC: 2 simulazioni complete cronometrate + scheda errori'],['A','Schede errori TOLC con AI + Elements of AI'],['F','20 min Finanza (fondo emergenza & tracking)'],['V','Patente B: 1-2 guide pratiche o ripasso manovre'],['V','Autonomia: bilancio settimanale ore/guadagno']],
- m:[['S','Superare stabilmente punteggi minimi TOLC (target >= 75%)'],['F','Accumulare altri 300-450 € netti'],['V','Patente B: almeno metà guide pratiche completate'],['C','Forza alla sbarra ai massimi livelli'],['A','Creare schede di ripasso dai tuoi 10 errori più frequenti']]},
+ d:['Sveglia entro le 8:30','90 min TOLC + C1 passivo','Allenamento atletico / sbarra','Lavoro estivo / camp / ripetizioni B2','10 min Video & Appunti AI','2L acqua e 8h sonno'],
+ w:[['S','2 simulazioni complete TOLC cronometrate'],['A','Schede errori TOLC con AI + Elements of AI'],['F','20 min Finanza (fondo emergenza & tracking)']],
+ m:[['S','Superare stabilmente punteggi minimi TOLC'],['F','Accumulare altri 300-450 € netti'],['C','Forza alla sbarra ai massimi livelli'],['A','Creare schede di ripasso dai tuoi 10 errori più frequenti']]},
 {k:'2027-08',n:'Agosto 2027',s:'Forma atletica, cuscinetto e riposo',
  d:['Corsa / scatti / sbarra per ritiro calcio','60 min ripasso leggero TOLC & lettura ENG','10 min Video & Appunti AI (leggero/pausa)','Lavoro estivo o vacanza'],
- w:[['A',"Rivedere appunti e prompt AI dell'anno"],['F','20 min Finanza (bilancio estivo, conto deposito vs PAC ETF)'],['S','TOLC: 1 simulazione di mantenimento ogni 7 gg'],['V','Patente B: rifinitura guide pratiche pre-esame']],
- m:[['C','Rientrare al ritiro calcistico al top'],['F','600-1000 € guadagnati in estate'],['F','Cuscinetto totale verso 1000-1400 €'],['V','Patente B: pronto per prenotare/fare esame pratico'],['S','TOLC: archivio completo simulazioni ed errori pronto per la 5ª'],['A','Riordinare la libreria prompt: tenere i 15 migliori']]},
+ w:[['A',"Rivedere appunti e prompt AI dell'anno"],['F','20 min Finanza (bilancio estivo, conto deposito vs PAC ETF)']],
+ m:[['C','Rientrare al ritiro calcistico al top'],['F','600-1000 € guadagnati in estate'],['F','Cuscinetto totale verso 1000-1400 €'],['A','Riordinare la libreria prompt: tenere i 15 migliori']]},
 {k:'2027-09',n:'Settembre 2027',s:'Ingresso in 5ª da indipendente',
  d:[Z,'Scuola + calcio + sbarra/piegamenti','2h studio strategico (media ≥ 8)','10 min Video & Appunti AI (Maturità)','20 min lettura serale + inglese','Gaming post-doveri'],
- w:[['A','Collegamenti orale Maturità con AI'],['F','15 min Finanza (60/20/20 & obiettivo 5ª)'],['S','1 simulazione TOLC ogni 7-10 gg (punteggio ≥ soglia)'],['V','Autonomia: mantenere conto/SPID e agenda 5ª sotto controllo']],
- m:[['V','Certificazione B2 + 18 anni gestiti (conto/SPID)'],['V','Patente B: conseguita (o esame pratico fissato)'],['S','TOLC: data ufficiale pianificata / primo tentativo fatto'],['A','Archivio AI costruito giorno per giorno'],['F','1000-1400 € risparmiati & media ≥ 8'],['A',"Fare una mappa di collegamenti per l'orale di Maturità"]]}
+ w:[['A','Collegamenti orale Maturità con AI'],['F','15 min Finanza (60/20/20 & obiettivo 5ª)'],['S','1 simulazione TOLC ogni 7-10 gg']],
+ m:[['V','Certificazione B2 + 18 anni gestiti (conto/SPID)'],['A','Archivio AI costruito giorno per giorno'],['F','1000-1400 € risparmiati & media ≥ 8'],['A',"Fare una mappa di collegamenti per l'orale di Maturità"]]}
 ];
+M.forEach((m,i)=>{AIW.forEach(t=>m.w.push(['A',t]));if(i<6||i===9)SW.forEach(t=>m.w.push(['S',t]))});
 
-    const CAT = {
-      S: { n: 'Scuola & TOLC', c: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200' },
-      I: { n: 'Inglese B2', c: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-200' },
-      A: { n: 'AI', c: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200' },
-      F: { n: 'Finanza', c: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200' },
-      L: { n: 'Lettura', c: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' },
-      C: { n: 'Corpo & Sport', c: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200' },
-      V: { n: 'Autonomia & Patente', c: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-200' }
-    };
+const XMAS=[['23/12','Storia: ultime 2 lezioni, prima parte (45 min) + Chimica: primo blocco di esercizi (45 min)'],['24/12','Mattina: Filosofia, penultima lezione (45 min)'],['25/12','Riposo'],['26/12','Chimica: esercizi (45 min) + Matematica: regole delle potenze (30 min) + Biologia pag. 1–5'],['27/12','Storia: seconda lezione (45 min) + Fisica: proprietà dei vettori (45 min) + Biologia pag. 6–10'],['28/12','Filosofia: ultima lezione (45 min) + finire Chimica (45 min) + Biologia pag. 11–15'],['29/12','Matematica: esercizi sulle potenze (40 min) + Fisica: argomenti nuovi (45 min) + Biologia pag. 16–20'],['30/12','Informatica: argomento più difficile (40 min) + Fisica: esercizi sui vettori (30 min) + Biologia pag. 21–24'],['31/12','Leggero, 30 min: controllare che Chimica sia completa'],['01/01','Riposo'],['02/01','Storia e Filosofia: ripasso con schema di 1 pagina (60 min) + Biologia pag. 25–28'],['03/01','Matematica (30 min) + Informatica (30 min) + Biologia pag. 29–32'],['04/01','Storia e Filosofia: interrogazione simulata con AI (45 min) + Fisica: argomenti nuovi (30 min) + Biologia pag. 33–36'],['05/01','Mini test di Matematica e Fisica senza appunti (45 min) + Biologia pag. 37–40'],['06/01','Storia e Filosofia: ripetere ad alta voce (45 min) + ripasso veloce di Biologia']];
 
-    const M = [
-      {
-        k: '2026-12',
-        n: 'Dicembre 2026',
-        s: '3 fasi: scuola, vacanze, sbarra (4 sedute) e corsa (2 sedute)',
-        d: [
-          [Z, 7, 21],
-          ["3 serie piegamenti + 2x45'' plank", 7, 21],
-          ['Allenamento calcio (o 20 min tecnica)', 7, 21],
-          ['90-120 min studio (media ≥ 8)', 7, 21],
-          ['1 episodio di educazione finanziaria', 7, 21],
-          ['Podcast 10 min B2 (scheda lampo)', 7, 21],
-          ['20 min lettura romanzi (+ Doc Google)', 7, 21],
-          ['Niente bibite gassate', 7, 21],
-          ['Fare compiti delle vacanze', 22, 24],
-          ['Piegamenti mattutini + core', 22, 24],
-          ['10 min Video & Appunti AI (prompt & Claude)', 22, 24],
-          ['50 pagine de "Il giro del mondo in 80 giorni"', 22, 24],
-          // FASE C: 25–31 Dicembre con programmazione esatta 4 sbarra/piegamenti + 2 corsa
-          ['Sbarra + piegamenti (Seduta 1/4: 25 Dic — negative lente + 3x pieg.)', 25, 25],
-          ['Corsa leggera 20-25 min + mobilità (Seduta 1/2: 26 Dic)', 26, 26],
-          ['Sbarra + piegamenti (Seduta 2/4: 27 Dic — negative lente + 3x pieg.)', 27, 27],
-          ['Sbarra + piegamenti (Seduta 3/4: 28 Dic — volume leggero + core)', 28, 28],
-          ['Corsa / scatti brevi 6x60m + stretching (Seduta 2/2: 29 Dic)', 29, 29],
-          ['Sbarra + piegamenti (Seduta 4/4: 30 Dic — tecnica pulita + 3x pieg.)', 30, 30],
-          ['30-40 min libro B2 (1 unità/giorno)', 25, 31],
-          ['20-30 min lettura Atomic Habits', 25, 31],
-          ['20 min libro AI biblioteca + 10 min video AI', 25, 31],
-          ['15 min Educazione Finanziaria', 25, 31],
-          ['15 min teoria Patente B (segnali / libro)', 25, 31]
-        ],
-        w: [
-          ['S', "Chiudere verifiche di dicembre verso l'8"],
-          ['C', 'Stop bibite gassate'],
-          ['C', 'Completare 4 sedute sbarra/piegamenti (25, 27, 28, 30 Dic) + 2 corsa (26, 29 Dic)'],
-          ['F', 'Tracciare entrate/uscite'],
-          ['V', 'Mettere 5-10 oggetti su Vinted/Subito (con genitori)'],
-          ['V', 'Patente B: leggere 2 capitoli libro teoria + 1 quiz base'],
-          ['S', 'TOLC: annotare 2-3 facoltà possibili e tipo di TOLC richiesto']
-        ],
-        m: [
-          ['C', 'Sbarra installata e routine 4+2 avviata'],
-          ['I', 'Prime 6-7 unità B2 completate'],
-          ['L', 'Primi capitoli Atomic Habits e libro AI letti'],
-          ['L', 'Biblioteca: restituire libri e prendere libro AI'],
-          ['A', 'Chiedere 5 domande sul libro AI e verificarne 2'],
-          ['V', 'Patente B: primi capitoli teoria studiati e schedati']
-        ]
-      },
-      {
-        k: '2027-01',
-        n: 'Gennaio 2027',
-        s: "Ritmo sbarra, media dell'8, AI e finanza",
-        d: [Z, 'Sbarra + piegamenti 4x/sett.', 'Calcio + 10 min stretching', '2h studio scolastico (media ≥ 8)', '25-30 min libro B2 + 1 podcast 10 min', '10 min Video & Appunti AI (Claude)', '20 min lettura serale (+ Doc Google)', 'Gaming max 60 min post-doveri', '15 min teoria Patente B + 1 quiz da app'],
-        w: [
-          ['L', 'Proseguire libro AI biblioteca'],
-          ['I', '1 Writing B2 con prompt esaminatore + 2 min Speaking'],
-          ['F', '20 min Finanza (inflazione) + check 60/20/20'],
-          ['S', 'TOLC: 1h weekend su 3 facoltà, struttura prove e test diagnostico'],
-          ['V', 'Patente B: studiare 2-3 capitoli teoria + ripasso errori quiz'],
-          ['V', 'Autonomia: preparare 1 pasto completo o gestire 1 commissione']
-        ],
-        m: [
-          ['S', 'Pagella di metà anno con media ≥ 8'],
-          ['S', 'TOLC: scelta definita delle facoltà e sezioni del test'],
-          ['I', '15 unità totali libro B2 completate'],
-          ['C', 'Prima trazione completa pulita (o +30% rip.)'],
-          ['L', 'Metà libro AI completata'],
-          ['A', 'Writing B2: correzione AI e lista dei 3 errori ricorrenti'],
-          ['V', 'Patente B: 25% libro teoria completato']
-        ]
-      },
-      {
-        k: '2027-02',
-        n: 'Febbraio 2027',
-        s: 'Accelerazione B2, interesse composto e prompting',
-        d: [Z, 'Sbarra + piegamenti + core', 'Allenamento calcio', '2h studio scolastico', '30 min libro B2 (Use of English)', '10 min Video & Appunti AI (Prompting)', '20 min lettura (+ Graded Reader B1/B2)', '15-20 min teoria Patente B + 1 scheda quiz'],
-        w: [
-          ['L', 'Finire libro AI e riportare appunti su Doc Google'],
-          ['I', '1 sessione Speaking vocale con AI'],
-          ['F', '20 min Finanza (interesse composto & asset)'],
-          ['V', 'Cucinare 1 piatto sano in autonomia'],
-          ['V', 'Patente B: 3 schede quiz senza errori gravi + ripasso segnaletica'],
-          ['S', 'TOLC: 30 min ripasso Matematica/Logica base (sezioni chiave)']
-        ],
-        m: [
-          ['C', 'Raddoppiare trazioni consecutive vs Natale'],
-          ['I', '25+ unità B2 completate'],
-          ['F', '150-250 € nel Fondo Intoccabile'],
-          ['A', "Simulare l'interesse composto su Fogli Google con l'AI"],
-          ['V', 'Patente B: 50% libro teoria completato'],
-          ['V', 'Autonomia: inventario oggetti venduti e 30 € extra da casa']
-        ]
-      },
-      {
-        k: '2027-03',
-        n: 'Marzo 2027',
-        s: 'Grease the Groove, pre-18 anni, AI e budget',
-        d: [Z, 'Grease the Groove alla sbarra', 'Allenamento calcio', '2h studio scolastico', '30 min libro B2 + scheda podcast', '10 min Video & Appunti AI', '20 min lettura serale', '20 min Patente B (1 scheda quiz/giorno + ripasso errori)'],
-        w: [
-          ['S', 'TOLC: 1 mini-simulazione (Matematica/Logica) + analisi errori'],
-          ['F', '20 min Finanza (conti under 30, carte, costi)'],
-          ['I', '1 simulazione Reading/Listening B2'],
-          ['V', 'Patente B: 3 capitoli difficili (precedenze, incroci, velocità)'],
-          ['V', 'Autonomia: lista 5 aziende/camp/bar sportivi per estate']
-        ],
-        m: [
-          ['V', 'Scegliere conto gratuito da aprire ad aprile'],
-          ['V', 'Bozza CV/messaggio per camp estivi e lavori stagionali'],
-          ['V', 'Patente B: 75% libro teoria completato'],
-          ['L', 'Completare 1 romanzo sul Doc Google'],
-          ['F', 'Fondo Intoccabile verso 250-350 €'],
-          ['A', 'Trasformare un PDF di appunti in un quiz stile TOLC']
-        ]
-      },
-      {
-        k: '2027-04',
-        n: 'Aprile 2027',
-        s: '15 aprile: 18 anni. Simulazioni B2, SPID e conto',
-        d: [Z, 'Sbarra / piegamenti / calcio', '2h studio scolastico', '30 min simulazioni cronometrate B2', '10 min Video & Appunti AI (automazioni)', '20 min lettura serale', 'Tracciamento spese & 60/20/20', '20 min Patente B (2 schede quiz cronometrate)'],
-        w: [
-          ['V', 'Rifinare CV e colloqui lavori estivi con AI + inviare 1-2 candidature'],
-          ['F', '20 min Finanza (buste paga, tasse, occasionali)'],
-          ['V', "Patente B: simulazioni d'esame complete (obiettivo ≤ 3 errori)"],
-          ['S', 'TOLC: 1 sezione a settimana cronometrata + scheda errori']
-        ],
-        m: [
-          ['V', 'Aprire conto corrente gratuito'],
-          ['V', 'Attivare SPID'],
-          ['V', 'Inviare disponibilità a 5+ camp estivi/lavori'],
-          ['V', 'Patente B: libro teoria completato al 100% e iscrizione autoscuola/foglio rosa'],
-          ['I', 'Simulazioni B2 sopra soglia sicurezza'],
-          ['A', 'Migliorare la bozza del CV e provare 1 colloquio simulato']
-        ]
-      },
-      {
-        k: '2027-05',
-        n: 'Maggio 2027',
-        s: 'Certificazione B2, chiusura 4ª e basi investimento',
-        d: [Z, 'Mantenimento sbarra + piegamenti + calcio', '2-2,5h studio verifiche finali', 'Ripasso leggero B2 (vocaboli/phrasal verbs)', '10 min Video & Appunti AI', '20 min lettura serale', '15-20 min quiz Patente B (solo simulazioni ufficiali)'],
-        w: [
-          ['I', 'AI come tutor pre-verifica + 1 Speaking B2'],
-          ['F', '20 min Finanza (azioni, obbligazioni, ETF teoria)'],
-          ['V', 'Confermare lavoro estivo / camp calcio (orari e compenso)'],
-          ['V', 'Patente B: 3-4 simulazioni consecutive promosse (≤ 3 errori)'],
-          ['S', 'TOLC: 1 quiz diagnostico completo con punteggio registrato']
-        ],
-        m: [
-          ['I', 'Certificazione ufficiale Inglese B2'],
-          ['S', 'Chiudere 4ª superiore con media ≥ 8'],
-          ['S', 'Primi 2 quiz diagnostici TOLC completati'],
-          ['V', 'Patente B: esame di teoria superato (o data prenotata)'],
-          ['V', 'Lavoro estivo confermato per giugno/luglio'],
-          ['F', 'Fondo Intoccabile a 350-450 €'],
-          ['A', 'Ripasso orale di 2 materie con AI come interrogatore']
-        ]
-      },
-      {
-        k: '2027-06',
-        n: 'Giugno 2027',
-        s: 'Estate di vantaggio, cassa e AI pratica',
-        d: ['Sveglia entro le 8:30', '90 min preparazione TOLC (teoria + esercizi mirati)', '45 min sbarra avanzata / conditioning', 'Turno lavoro estivo / camp calcio', '10 min Video & Appunti AI (TOLC/progetti)', '20 min lettura serale', 'Gaming 21:30-22:30'],
-        w: [
-          ['A', 'Elements of AI + analisi errori TOLC con AI'],
-          ['F', '20 min Finanza (primo incasso + 60/20/20)'],
-          ['S', 'TOLC: 1 simulazione completa cronometrata + revisione errori'],
-          ['V', 'Patente B: guide pratiche / teoria se non ancora superata'],
-          ['V', 'Autonomia: registrare ore lavorate e compenso netto']
-        ],
-        m: [
-          ['F', 'Incassare primi 250-400 € estivi'],
-          ['S', 'Primo giro teoria TOLC completato al 100%'],
-          ['S', '4 simulazioni TOLC archiviate con punteggio'],
-          ['V', 'Patente B: foglio rosa attivo e prime guide fatte'],
-          ['L', 'Aggiornare Doc Google con 1 nuovo libro'],
-          ['A', "Analizzare gli errori TOLC in un Foglio con l'AI"]
-        ]
-      },
-      {
-        k: '2027-07',
-        n: 'Luglio 2027',
-        s: 'Picco lavorativo e simulazioni',
-        d: ['Sveglia entro le 8:30', '90 min TOLC (sezioni deboli) + C1 passivo', 'Allenamento atletico / sbarra', 'Lavoro estivo / camp / ripetizioni B2', '10 min Video & Appunti AI', '2L acqua e 8h sonno'],
-        w: [
-          ['S', 'TOLC: 2 simulazioni complete cronometrate + scheda errori'],
-          ['A', 'Schede errori TOLC con AI + Elements of AI'],
-          ['F', '20 min Finanza (fondo emergenza & tracking)'],
-          ['V', 'Patente B: 1-2 guide pratiche o ripasso manovre'],
-          ['V', 'Autonomia: bilancio settimanale ore/guadagno']
-        ],
-        m: [
-          ['S', 'Superare stabilmente punteggi minimi TOLC (target >= 75%)'],
-          ['F', 'Accumulare altri 300-450 € netti'],
-          ['V', 'Patente B: almeno metà guide pratiche completate'],
-          ['C', 'Forza alla sbarra ai massimi livelli'],
-          ['A', 'Creare schede di ripasso dai tuoi 10 errori più frequenti']
-        ]
-      },
-      {
-        k: '2027-08',
-        n: 'Agosto 2027',
-        s: 'Forma atletica, cuscinetto e riposo',
-        d: ['Corsa / scatti / sbarra per ritiro calcio', '60 min ripasso leggero TOLC & lettura ENG', '10 min Video & Appunti AI (leggero/pausa)', 'Lavoro estivo o vacanza'],
-        w: [
-          ['A', "Rivedere appunti e prompt AI dell'anno"],
-          ['F', '20 min Finanza (bilancio estivo, conto deposito vs PAC ETF)'],
-          ['S', 'TOLC: 1 simulazione di mantenimento ogni 7 gg'],
-          ['V', 'Patente B: rifinitura guide pratiche pre-esame']
-        ],
-        m: [
-          ['C', 'Rientrare al ritiro calcistico al top'],
-          ['F', '600-1000 € guadagnati in estate'],
-          ['F', 'Cuscinetto totale verso 1000-1400 €'],
-          ['V', 'Patente B: pronto per prenotare/fare esame pratico'],
-          ['S', 'TOLC: archivio completo simulazioni ed errori pronto per la 5ª'],
-          ['A', 'Riordinare la libreria prompt: tenere i 15 migliori']
-        ]
-      },
-      {
-        k: '2027-09',
-        n: 'Settembre 2027',
-        s: 'Ingresso in 5ª da indipendente',
-        d: [Z, 'Scuola + calcio + sbarra/piegamenti', '2h studio strategico (media ≥ 8)', '10 min Video & Appunti AI (Maturità)', '20 min lettura serale + inglese', 'Gaming post-doveri'],
-        w: [
-          ['A', 'Collegamenti orale Maturità con AI'],
-          ['F', '15 min Finanza (60/20/20 & obiettivo 5ª)'],
-          ['S', '1 simulazione TOLC ogni 7-10 gg (punteggio ≥ soglia)'],
-          ['V', 'Autonomia: mantenere conto/SPID e agenda 5ª sotto controllo']
-        ],
-        m: [
-          ['V', 'Certificazione B2 + 18 anni gestiti (conto/SPID)'],
-          ['V', 'Patente B: conseguita (o esame pratico fissato)'],
-          ['S', 'TOLC: data ufficiale pianificata / primo tentativo fatto'],
-          ['A', 'Archivio AI costruito giorno per giorno'],
-          ['F', '1000-1400 € risparmiati & media ≥ 8'],
-          ['A', "Fare una mappa di collegamenti per l'orale di Maturità"]
-        ]
-      }
-    ];
+const PROMPT=`RUOLO: sei il mio tutor esigente e paziente.
+OBIETTIVO: farmi capire e ricordare [ARGOMENTO], non fare il lavoro al posto mio.
+CONTESTO: frequento la 4ª superiore, punto alla media 8. Il mio materiale: [INCOLLA APPUNTI]. Scadenza: [DATA].
+FORMATO: 1) Fammi 3 domande per vedere cosa so già. 2) Spiega solo i punti che sbaglio, con un esempio. 3) Interrogami con 5 domande, una alla volta, aspettando la mia risposta. 4) Se sbaglio dammi prima un indizio, non la soluzione. 5) Chiudi con voto da 1 a 10, 2 lacune e cosa ripassare domani.
+Usa solo il mio materiale; se aggiungi altro, dillo chiaramente.`;
 
-    const DEFAULT_STATE = {
-      tab: 'abitudini',
-      month: '2026-12',
-      t: {},           // spunte obiettivi: key => true/false
-      scuola: [],      // { id, tipo: 'verifica'|'compito'|'voto'|'ripasso'|'prompt', titolo, materia, data, valore, done }
-      agenda: [],      // { id, data, ora, titolo, cat }
-      finanza: {       // saldo iniziale + transazioni
-        saldoIniziale: 0,
-        tx: []         // { id, data, desc, cat: 'Entrata'|'Fondo'|'Obiettivi'|'Svago', tipo: 'Entrata'|'Uscita', importo }
-      }
-    };
-
-    let S = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          t: parsed.t || {},
-          scuola: Array.isArray(parsed.scuola) ? parsed.scuola : [],
-          agenda: Array.isArray(parsed.agenda) ? parsed.agenda : [],
-          finanza: {
-            saldoIniziale: Number(parsed?.finanza?.saldoIniziale || 0),
-            tx: Array.isArray(parsed?.finanza?.tx) ? parsed.finanza.tx : []
-          }
-        };
-      } catch (e) {
-        console.error('Errore caricamento stato:', e);
-        return structuredClone(DEFAULT_STATE);
-      }
+function seed(){
+ const t={},on=(i,a)=>a.forEach(x=>t['2026-12.d'+i+'.'+x]=true),all=[...Array(15)].map((_,i)=>i+7);
+ on(0,all);on(1,all);on(2,[7,9,10,12,14,15,16,17,19,21]);on(3,[7,8,10,14,15,17,20]);on(4,[7,11,15,16,18,19,21]);on(5,[11,12,15,16,18,19,21]);on(6,[7,11,12,13,14,15,16,17,18,19,20,21]);on(7,all);on(9,[22]);
+ [1,2,3,4].forEach(w=>{t['2026-12.w0.'+w]=true;t['2026-12.w1.'+w]=true});t['2026-12.w2.3']=true;
+ const tx=[['2026-12-01','Soldi ricevuti dal papà per scuola','Entrate',105,'Carta'],['2026-12-05','Regalo per Bellofatto','Regalo',11,'Contanti'],['2026-12-07','Maglietta SS Deportivo Balbinot','Svago',13.5,'Contanti'],['2026-12-11','Regalo per Andre','Regalo',16,'Carta'],['2026-12-13','KFC','Svago',18.8,'Carta'],['2026-12-17','MC','Svago',20,'Carta'],['2026-12-18','Sushi','Svago',17,'Contanti'],['2026-12-22','Regalo Andre','Regalo',27,'Carta'],['2026-12-22','Parrucchiere','Svago',23,'Contanti']]
+  .map(([d,n,c,i,p])=>({d,n,c,i,p}));
+ const sc=[
+ {k:'v',m:'Storia e Filosofia',t:'Interrogazione: ultime due lezioni (priorità alta)',d:'2027-01-07'},
+ {k:'v',m:'Biologia',t:'Interrogazione a gennaio inoltrato o febbraio: 40 pagine',d:''},
+ {k:'c',m:'Chimica',t:'Finire tutti gli esercizi assegnati',d:'2027-01-06'},
+ {k:'c',m:'Matematica',t:'Ripassare le proprietà delle potenze',d:'2027-01-06'},
+ {k:'c',m:'Fisica',t:'Ripassare i vettori e studiare gli argomenti nuovi',d:'2027-01-06'},
+ {k:'p',m:'Tutor di studio',t:PROMPT,d:''}];
+ return {start:1480,tx,sc,t,week:{},events:{'2026-12-26':[{id:'e1',time:'10:00',title:'Chimica + Biologia'}],'2027-01-07':[{id:'e2',time:'08:00',title:'Verifica Storia'}]},journal:{},deadlines:[]};
+}
+const KEY='percorso2027';let S;
+try{
+  const raw=JSON.parse(localStorage.getItem(KEY));
+  if(raw&&typeof raw==='object'){
+    S=raw;
+    if(!Array.isArray(S.tx))S.tx=[];
+    if(!Array.isArray(S.sc))S.sc=[];
+    if(!S.t||typeof S.t!=='object')S.t={};
+    if(!S.week||typeof S.week!=='object')S.week={};
+    if(!S.events||typeof S.events!=='object')S.events={};
+    if(!S.journal||typeof S.journal!=='object')S.journal={};
+    if(!Array.isArray(S.deadlines))S.deadlines=[];
+    if(typeof S.start!=='number'||Number.isNaN(S.start))S.start=1480;
+  }
+}catch(e){console.error('Errore lettura salvataggio precedente',e)}
+if(!S){
+  try{
+    const legacyKey=Object.keys(localStorage).find(k=>k.startsWith('percorso2027'));
+    if(legacyKey){
+      const raw=JSON.parse(localStorage.getItem(legacyKey));
+      if(raw&&typeof raw==='object')S=raw;
     }
+  }catch(_){}
+}
+S=S||seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.error('Salvataggio non riuscito',e)}}
+const $=id=>document.getElementById(id);
+function el(tag,p,...c){const e=document.createElement(tag);Object.assign(e,p||{});e.append(...c);return e}
+const pad=n=>String(n).padStart(2,'0'),isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const now=new Date(),iso=isoOf(now);
+const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'}),num=s=>parseFloat(String(s).replace(',','.'));
+const itd=d=>d?d.split('-').reverse().join('/'):'Senza data';
+let tab='Davide',mi=Math.max(0,M.findIndex(m=>m.k===iso.slice(0,7))),day=now.getDate();
+let scuolaMonthIdx = Math.max(0, M.findIndex(m => m.k === iso.slice(0,7)));
+let calMonthIdx = Math.max(0, M.findIndex(m => m.k === iso.slice(0,7)));
+let calDay = iso.slice(0,7) === M[calMonthIdx].k ? now.getDate() : 1;
+if(!S.events) S.events = {};
+if(!S.journal) S.journal = {};
+if(!Array.isArray(S.deadlines)) S.deadlines = [];
 
-    function save() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
-      } catch (e) {
-        console.error('Errore salvataggio stato:', e);
-      }
-    }
+const box=(...c)=>el('div',{className:'box'},...c),h2=t=>el('h2',{},t),mut=t=>el('div',{className:'mut'},t);
+const row=(a,b,...c)=>el('div',{className:'row'},...(a?[el('small',{},a)]:[]),el('span',{},b),...c);
+function tick(key){const c=el('input',{type:'checkbox',checked:!!S.t[key]});c.onchange=()=>{if(c.checked)S.t[key]=true;else delete S.t[key];save();render()};return c}
+const check=(key,text)=>el('label',{className:'row'},tick(key),el('span',{},text));
+function bar(p){const i=el('i');i.style.width=Math.max(0,Math.min(100,p))+'%';return el('div',{className:'bar'},i)}
+function del(list,x){const b=el('button',{className:'del',textContent:'×'});b.setAttribute('aria-label','Elimina');b.onclick=()=>{list.splice(list.indexOf(x),1);save();render()};return b}
+function field(tag,label,p,opts){const e=el(tag,p);e.setAttribute('aria-label',label);(opts||[]).forEach(([v,t])=>e.append(el('option',{value:v},t)));return e}
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._tTimer);
-      window._tTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
+function calcMonthStats(mIdx){
+ const m=M[mIdx];
+ const [y,mm]=m.k.split('-').map(Number);
+ const last=new Date(y,mm,0).getDate();
+ const first=mIdx===0?7:1;
+ let dTot=0,dDone=0,perfectDays=0;
+ for(let g=first;g<=last;g++){
+   const list=m.d.map((x,i)=>Array.isArray(x)?[i,...x]:[i,x,1,31]).filter(x=>g>=x[2]&&g<=x[3]);
+   if(!list.length)continue;
+   const done=list.filter(x=>S.t[m.k+'.d'+x[0]+'.'+g]).length;
+   dTot+=list.length;dDone+=done;
+   if(done===list.length)perfectDays++;
+ }
+ const depStats={};
+ let wmTot=0,wmDone=0;
+ for(const [code,name] of Object.entries(DEP)){
+   const wks=mIdx===0&&code==='A'?[3,4]:[1,2,3,4];
+   const w=m.w.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code);
+   const o=m.m.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code);
+   const keys=[...w.flatMap(x=>wks.map(q=>m.k+'.w'+x[2]+'.'+q)),...o.map(x=>m.k+'.m'+x[2])];
+   const done=keys.filter(k=>S.t[k]).length;
+   wmTot+=keys.length;wmDone+=done;
+   depStats[code]={name,done,tot:keys.length,pct:keys.length?Math.round(done/keys.length*100):0};
+ }
+ const tot=dTot+wmTot,done=dDone+wmDone;
+ const pct=tot?Math.round(done/tot*100):0;
+ const hpPct=tot?Math.max(0,Math.min(100,Math.round(done/tot*100))):0;
+ return {m,dTot,dDone,perfectDays,wmTot,wmDone,tot,done,pct,hpPct,depStats};
+}
 
-    function esc(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
+function getRarity(pct){
+ if(pct>=90)return {lvl:5,name:'Leggendario',col:'#eab308',hpA:'#f59e0b',hpB:'#fde047',aura:0.85,sat:1.25};
+ if(pct>=75)return {lvl:4,name:'Epico',col:'#a855f7',hpA:'#9333ea',hpB:'#d8b4fe',aura:0.65,sat:1.15};
+ if(pct>=50)return {lvl:3,name:'Raro',col:'#3b82f6',hpA:'#2563eb',hpB:'#60a5fa',aura:0.45,sat:1.05};
+ if(pct>=25)return {lvl:2,name:'Non Comune',col:'#10b981',hpA:'#059669',hpB:'#34d399',aura:0.30,sat:0.95};
+ return {lvl:1,name:'Comune',col:'#64748b',hpA:'#475569',hpB:'#94a3b8',aura:0.12,sat:0.78};
+}
 
-    function getMonthObj(k = S.month) {
-      return M.find(x => x.k === k) || M[0];
-    }
+function buildBadges(st){
+ const ds=st.depStats;
+ return [
+   {ico:'📚',name:'Scuola & TOLC',sub:(ds.S?.pct||0)+'% (servono 100%)',ok:(ds.S?.pct||0)===100},
+   {ico:'🇬🇧',name:'Inglese B2',sub:(ds.I?.pct||0)+'% (servono 100%)',ok:(ds.I?.pct||0)===100},
+   {ico:'🤖',name:'AI Builder',sub:(ds.A?.pct||0)+'% (servono 100%)',ok:(ds.A?.pct||0)===100},
+   {ico:'💰',name:'Finanza Pro',sub:(ds.F?.pct||0)+'% (servono 100%)',ok:(ds.F?.pct||0)===100},
+   {ico:'📖',name:'Lettura',sub:(ds.L?.pct||0)+'% (servono 100%)',ok:(ds.L?.pct||0)===100},
+   {ico:'⚽',name:'Corpo & Sport',sub:(ds.C?.pct||0)+'% (servono 100%)',ok:(ds.C?.pct||0)===100},
+   {ico:'🔥',name:'Giorno Perfetto',sub:st.perfectDays+' gg al 100%',ok:st.perfectDays>=1},
+   {ico:'👑',name:'Mese Leggendario',sub:'Obiettivo: ≥ 90%',ok:st.pct>=90}
+ ];
+}
 
-    // Calcola statistiche complete di un mese
-    function monthStats(mObj) {
-      let total = 0, done = 0;
-      let dTotal = 0, dDone = 0;
-      let wTotal = 0, wDone = 0;
-      let mTotal = 0, mDone = 0;
-      const byCat = {};
-      Object.keys(CAT).forEach(c => byCat[c] = { total: 0, done: 0 });
+function buildDavideSVG(rar){
+ const ns='http://www.w3.org/2000/svg';
+ const s=document.createElementNS(ns,'svg');
+ s.setAttribute('viewBox','0 0 200 260');
+ s.setAttribute('class','avatar-svg');
+ const glow=rar.lvl>=3;
+ const crown=rar.lvl>=5;
+ const sparks=rar.lvl>=4;
+ s.innerHTML=`
+  <defs>
+    <linearGradient id="hoodGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${rar.lvl>=4?'#1e1b4b':'#18181b'}"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="100" cy="242" rx="46" ry="9" fill="rgba(0,0,0,0.28)"/>
+  ${glow?`<ellipse cx="100" cy="242" rx="56" ry="12" fill="none" stroke="${rar.col}" stroke-width="2.5" opacity="0.8"/>`:''}
+  ${sparks?`<circle cx="38" cy="70" r="3" fill="${rar.col}" opacity="0.9"/><circle cx="164" cy="92" r="3.5" fill="${rar.col}" opacity="0.85"/><circle cx="48" cy="175" r="2.5" fill="${rar.col}" opacity="0.8"/><circle cx="155" cy="160" r="2.5" fill="${rar.col}" opacity="0.9"/>`:''}
+  <path d="M68 228 h24 a6 6 0 0 1 6 6 v4 a4 4 0 0 1 -4 4 h-28 a4 4 0 0 1 -4 -4 v-4 a6 6 0 0 1 6 -6z" fill="#e5e7eb" stroke="#0f172a" stroke-width="2"/>
+  <path d="M108 228 h24 a6 6 0 0 1 6 6 v4 a4 4 0 0 1 -4 4 h-28 a4 4 0 0 1 -4 -4 v-4 a6 6 0 0 1 6 -6z" fill="#e5e7eb" stroke="#0f172a" stroke-width="2"/>
+  <path d="M72 152 h56 l10 78 h-26 l-12 -52 l-12 52 h-26z" fill="#111827" stroke="${glow?rar.col:'#030712'}" stroke-width="${glow?'2':'1.8'}" stroke-linejoin="round"/>
+  <path d="M66 86 l-22 68 l18 6 l18 -56" fill="url(#hoodGrad)" stroke="${glow?rar.col:'#030712'}" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M134 86 l22 68 l-18 6 l-18 -56" fill="url(#hoodGrad)" stroke="${glow?rar.col:'#030712'}" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="52" cy="163" r="8" fill="#d9a684" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="148" cy="163" r="8" fill="#d9a684" stroke="#0f172a" stroke-width="1.6"/>
+  <path d="M66 82 q34 -14 68 0 l6 72 h-80z" fill="url(#hoodGrad)" stroke="${glow?rar.col:'#030712'}" stroke-width="${glow?'2.2':'1.8'}" stroke-linejoin="round"/>
+  <line x1="100" y1="86" x2="100" y2="154" stroke="#334155" stroke-width="2"/>
+  <rect x="78" y="100" width="9" height="12" rx="2" fill="none" stroke="${rar.lvl>=3?rar.col:'#f8fafc'}" stroke-width="2"/>
+  <path d="M114 111 l6 -10 l6 10 M116 108 h8" fill="none" stroke="${rar.lvl>=3?rar.col:'#f8fafc'}" stroke-width="2" stroke-linecap="round"/>
+  <path d="M78 78 q22 14 44 0 q6 -14 -2 -22 h-40 q-8 8 -2 22z" fill="#1f2937" stroke="#0f172a" stroke-width="1.6"/>
+  <rect x="91" y="64" width="18" height="20" rx="6" fill="#d9a684"/>
+  <ellipse cx="100" cy="48" rx="21" ry="24" fill="#d9a684" stroke="#0f172a" stroke-width="1.8"/>
+  <path d="M79 44 q-2 -24 21 -25 q23 1 21 25 q-6 -9 -14 -6 q-7 -4 -14 0 q-8 -3 -14 6z" fill="#18181b" stroke="#09090b" stroke-width="1.4"/>
+  <path d="M88 44 h9 M103 44 h9" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="92.5" cy="49" r="2.2" fill="#0f172a"/>
+  <circle cx="107.5" cy="49" r="2.2" fill="#0f172a"/>
+  <path d="M100 50 v6 l-2 1" fill="none" stroke="#a16244" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M94 61 q6 3 12 0" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
+  ${crown?`<path d="M82 22 l6 -14 l12 9 l12 -9 l6 14 z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="100" cy="18" r="2.5" fill="#fff"/>`:''}
+ `;
+ return s;
+}
 
-      mObj.d.forEach((_, i) => {
-        total++; dTotal++;
-        if (S.t[`${mObj.k}:d:${i}`]) { done++; dDone++; }
-      });
-      mObj.w.forEach(([cat], i) => {
-        total++; wTotal++;
-        if (byCat[cat]) byCat[cat].total++;
-        if (S.t[`${mObj.k}:w:${i}`]) { done++; wDone++; if (byCat[cat]) byCat[cat].done++; }
-      });
-      mObj.m.forEach(([cat], i) => {
-        total++; mTotal++;
-        if (byCat[cat]) byCat[cat].total++;
-        if (S.t[`${mObj.k}:m:${i}`]) { done++; mDone++; if (byCat[cat]) byCat[cat].done++; }
-      });
+function davide(){
+ const st=calcMonthStats(mi);
+ const rar=getRarity(st.pct);
+ const badges=buildBadges(st);
+ const unlockedCount=badges.filter(b=>b.ok).length;
+ const allStats=M.map((_,idx)=>calcMonthStats(idx));
+ const totalDoneAll=allStats.reduce((a,x)=>a+x.done,0);
+ const totalXP=totalDoneAll*10;
+ const globalLvl=Math.floor(totalXP/250)+1;
+ const xpInLvl=totalXP%250;
+ const xpPct=Math.round((xpInLvl/250)*100);
 
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      return { total, done, pct, dTotal, dDone, wTotal, wDone, mTotal, mDone, byCat };
-    }
+ const sel=field('select','Mese Davide',{className:'wide'},M.map((x,i)=>[i,x.n]));
+ sel.value=mi;
+ sel.onchange=()=>{mi=+sel.value;day=M[mi].k===iso.slice(0,7)?now.getDate():1;render()};
 
-    function getRarity(pct) {
-      if (pct >= 90) return { lv: 5, name: 'LEGGENDARIO', color: '#f59e0b', bg: 'from-amber-500/30 via-yellow-500/20 to-orange-500/30', border: '#f59e0b', badge: 'bg-amber-500 text-slate-950' };
-      if (pct >= 75) return { lv: 4, name: 'EPICO', color: '#a855f7', bg: 'from-purple-600/30 via-fuchsia-500/20 to-violet-600/30', border: '#a855f7', badge: 'bg-purple-600 text-white' };
-      if (pct >= 50) return { lv: 3, name: 'RARO', color: '#3b82f6', bg: 'from-blue-600/30 via-cyan-500/20 to-blue-500/30', border: '#3b82f6', badge: 'bg-blue-600 text-white' };
-      if (pct >= 25) return { lv: 2, name: 'NON COMUNE', color: '#10b981', bg: 'from-emerald-600/25 via-green-500/15 to-teal-500/25', border: '#10b981', badge: 'bg-emerald-600 text-white' };
-      return { lv: 1, name: 'COMUNE', color: '#64748b', bg: 'from-slate-500/15 via-slate-400/10 to-slate-500/15', border: '#64748b', badge: 'bg-slate-600 text-white' };
-    }
+ const hero=el('div',{className:'hero-card'});
+ hero.style.setProperty('--rarity-col',rar.col);
+ hero.style.setProperty('--aura-op',rar.aura);
+ hero.style.setProperty('--sat',rar.sat);
+ hero.style.setProperty('--hp-a',rar.hpA);
+ hero.style.setProperty('--hp-b',rar.hpB);
 
-    // =========================================================================
-    // HEADER & TABS
-    // =========================================================================
-    function renderChrome() {
-      const sel = document.getElementById('globalMonth');
-      sel.innerHTML = M.map(m => `<option value="${m.k}" ${m.k === S.month ? 'selected' : ''}>${esc(m.n)}</option>`).join('');
-      sel.onchange = () => {
-        S.month = sel.value;
-        save();
-        render();
-      };
+ const stage=el('div',{className:'avatar-stage'},
+   el('div',{className:'avatar-aura'}),
+   buildDavideSVG(rar)
+ );
 
-      const nav = document.getElementById('tabs');
-      nav.innerHTML = TABS.map(t => `
-        <button data-tab="${t.id}" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${S.tab === t.id ? 'tab-active shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'}">
-          ${t.label}
-        </button>
-      `).join('');
-      nav.querySelectorAll('button').forEach(btn => {
-        btn.onclick = () => {
-          S.tab = btn.dataset.tab;
-          save();
-          render();
-        };
-      });
-    }
+ const hpWrap=el('div',{className:'hp-wrap'},
+   el('div',{className:'hp-head'},
+     el('span',{},'HEALTH BAR · ' + st.m.n),
+     el('span',{},st.hpPct + ' / 100 HP')
+   ),
+   el('div',{className:'hp-bar'},el('div',{className:'hp-fill',style:`width:${st.hpPct}%`})),
+   mut(`${st.done} obiettivi completati su ${st.tot} nel mese (${st.pct}%)`)
+ );
 
-    // =========================================================================
-    // TAB 1: ABITUDINI (con programmazione 4+2 di fine Dicembre)
-    // =========================================================================
-    function abitudini() {
-      const m = getMonthObj();
-      const st = monthStats(m);
+ const xpWrap=el('div',{style:'text-align:left;margin-top:10px'},
+   el('div',{className:'hp-head',style:'font-size:12px'},
+     el('span',{},`LIVELLO GLOBALE ${globalLvl}`),
+     el('span',{},`${totalXP} XP totali (${xpInLvl}/250 al prossimo Lv.)`)
+   ),
+   el('div',{className:'xp-bar'},el('div',{className:'xp-fill',style:`width:${xpPct}%`}))
+ );
 
-      const decPlanBox = m.k === '2026-12' ? `
-        <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 rounded-2xl p-4 sm:p-5">
-          <h3 class="font-bold text-rose-900 dark:text-rose-200 text-sm sm:text-base mb-2">
-            Piano Allenamenti Fase C (25–31 Dicembre): 4 Sbarra/Piegamenti + 2 Corsa
-          </h3>
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">
-            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800"><div class="font-bold text-rose-700 dark:text-rose-300">25 Dic (Ven)</div><div>Sbarra + Piegamenti 1/4</div></div>
-            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800"><div class="font-bold text-blue-700 dark:text-blue-300">26 Dic (Sab)</div><div>Corsa leggera 1/2</div></div>
-            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800"><div class="font-bold text-rose-700 dark:text-rose-300">27 Dic (Dom)</div><div>Sbarra + Piegamenti 2/4</div></div>
-            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800"><div class="font-bold text-rose-700 dark:text-rose-300">28 Dic (Lun)</div><div>Sbarra + Piegamenti 3/4</div></div>
-            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800"><div class="font-bold text-blue-700 dark:text-blue-300">29 Dic (Mar)</div><div>Corsa / scatti 2/2</div></div>
-            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800"><div class="font-bold text-rose-700 dark:text-rose-300">30 Dic (Mer)</div><div>Sbarra + Piegamenti 4/4</div></div>
-            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"><div class="font-bold text-slate-600 dark:text-slate-300">31 Dic (Gio)</div><div>Riposo / mobilità</div></div>
-          </div>
-        </div>
-      ` : '';
+ hero.append(
+   el('div',{className:'rarity-pill'},`LV. ${rar.lvl} · ${rar.name}`),
+   stage,
+   el('div',{style:'font-weight:800;font-size:19px;margin-top:2px'},'Davide'),
+   mut(st.m.s),
+   hpWrap,
+   xpWrap
+ );
 
-      const dailyHtml = m.d.map((item, i) => {
-        const text = Array.isArray(item) ? item[0] : item;
-        const range = Array.isArray(item) ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ml-2">${item[1] === item[2] ? `${item[1]} Dic` : `${item[1]}–${item[2]} Dic`}</span>` : '';
-        const key = `${m.k}:d:${i}`;
-        const checked = !!S.t[key];
-        return `
-          <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900' : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800'} cursor-pointer">
-            <input type="checkbox" data-k="${key}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-600">
-            <span class="text-sm ${checked ? 'line-through text-slate-500' : ''}">${esc(text)}${range}</span>
-          </label>
-        `;
-      }).join('');
+ const badgesEl=el('div',{className:'badges-grid'});
+ badgesEl.style.setProperty('--rarity-col',rar.col);
+ badges.forEach(b=>{
+   badgesEl.append(el('div',{className:'badge-item '+(b.ok?'unlocked':'locked')},
+     el('div',{className:'badge-ico'},b.ico),
+     el('div',{className:'badge-name'},b.name),
+     el('div',{className:'badge-sub'},b.ok?'Sbloccato · '+b.sub:b.sub)
+   ));
+ });
 
-      const listSection = (arr, type, title, accent) => `
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
-          <h3 class="font-bold text-base ${accent}">${title}</h3>
-          <div class="space-y-2">
-            ${arr.map(([cat, text], i) => {
-              const key = `${m.k}:${type}:${i}`;
-              const checked = !!S.t[key];
-              const meta = CAT[cat] || CAT.S;
-              return `
-                <label class="flex items-start justify-between gap-3 p-3 rounded-xl border ${checked ? 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900' : 'border-slate-200 dark:border-slate-800'} cursor-pointer">
-                  <div class="flex items-start gap-3">
-                    <input type="checkbox" data-k="${key}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-600">
-                    <span class="text-sm ${checked ? 'line-through text-slate-500' : ''}">${esc(text)}</span>
-                  </div>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${meta.c}">${meta.n}</span>
-                </label>
-              `;
-            }).join('')}
-          </div>
-        </section>
-      `;
+ const histRows=allStats.map((ms,idx)=>{
+   const r=getRarity(ms.pct);
+   const bList=buildBadges(ms).filter(b=>b.ok);
+   const pill=el('span',{className:'hist-pill',style:`background:${r.col}`},`Lv.${r.lvl} ${r.name} · ${ms.pct}%`);
+   const rowEl=el('div',{className:'hist-row'},
+     el('div',{style:'min-width:0;flex:1'},
+       el('div',{style:'font-weight:700;font-size:14px'},ms.m.n + (idx===mi?' (aperto)':'')),
+       el('div',{className:'mut',style:'font-size:12px'},bList.length?bList.map(x=>x.ico+' '+x.name).join(' · '):'Nessun badge sbloccato')
+     ),
+     pill
+   );
+   rowEl.style.cursor='pointer';
+   rowEl.onclick=()=>{mi=idx;render();scrollTo(0,0)};
+   return rowEl;
+ });
 
-      return `
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 class="text-xl font-extrabold">${esc(m.n)}</h2>
-              <p class="text-sm text-slate-500 dark:text-slate-400">${esc(m.s)}</p>
-            </div>
-            <div class="text-right">
-              <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">${st.pct}%</div>
-              <div class="text-xs text-slate-500">${st.done} / ${st.total} completati</div>
-            </div>
-          </div>
-          <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mt-3">
-            <div class="h-full bg-emerald-500 transition-all duration-300" style="width:${st.pct}%"></div>
-          </div>
-        </section>
-        ${decPlanBox}
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
-          <h3 class="font-bold text-base text-slate-900 dark:text-white">Obiettivi Giornalieri (${st.dDone}/${st.dTotal})</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${dailyHtml}</div>
-        </section>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          ${listSection(m.w, 'w', `Obiettivi Settimanali (${st.wDone}/${st.wTotal})`, 'text-teal-700 dark:text-teal-400')}
-          ${listSection(m.m, 'm', `Obiettivi Mensili (${st.mDone}/${st.mTotal})`, 'text-amber-700 dark:text-amber-400')}
-        </div>
-      `;
-    }
+ return [
+   sel,
+   el('div',{style:'height:10px'}),
+   hero,
+   h2(`Medaglie di ${st.m.n} (${unlockedCount}/${badges.length})`),
+   badgesEl,
+   h2('Galleria Storico Badge'),
+   box(...histRows)
+ ];
+}
 
-    // =========================================================================
-    // TAB 2: SCUOLA (Menu a tendina mensile + Form unificato)
-    // =========================================================================
-    function scuola() {
-      const m = getMonthObj();
-      const items = S.scuola.filter(x => {
-        if (x.tipo === 'prompt') return true;
-        return (x.data || `${m.k}-01`).startsWith(m.k);
-      });
-      const voti = items.filter(x => x.tipo === 'voto' && !isNaN(parseFloat(x.valore)));
-      const media = voti.length ? (voti.reduce((s, x) => s + parseFloat(x.valore), 0) / voti.length).toFixed(2) : '—';
+function agenda(){
+ const m = M[calMonthIdx];
+ const [y, mm] = m.k.split('-').map(Number);
+ const lastDay = new Date(y, mm, 0).getDate();
+ const prevLastDay = new Date(y, mm - 1, 0).getDate();
+ const firstWd = (new Date(y, mm - 1, 1).getDay() + 6) % 7;
+ if(calDay > lastDay) calDay = 1;
+ const dayIso = m.k + '-' + pad(calDay);
+ const dayEvents = S.events[dayIso] || [];
 
-      const renderGroup = (tipo, title) => {
-        const list = items.filter(x => x.tipo === tipo);
-        return `
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2 shadow-sm">
-            <h3 class="font-bold text-sm">${title} (${list.length})</h3>
-            ${list.length ? list.map(x => `
-              <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-sm">
-                <div class="flex items-start gap-2">
-                  ${tipo !== 'voto' && tipo !== 'prompt' ? `<input type="checkbox" data-sid="${x.id}" ${x.done ? 'checked' : ''} class="mt-1 w-4 h-4 accent-blue-600">` : ''}
-                  <div>
-                    <div class="font-semibold ${x.done ? 'line-through text-slate-400' : ''}">${esc(x.titolo)} ${tipo === 'voto' ? `<span class="ml-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">${esc(x.valore)}</span>` : ''}</div>
-                    <div class="text-xs text-slate-500">${esc(x.materia || 'Generale')} • ${esc(x.data || '')}</div>
-                  </div>
-                </div>
-                <button data-sdel="${x.id}" class="text-xs text-rose-500 hover:underline cursor-pointer">Elimina</button>
-              </div>
-            `).join('') : '<div class="text-xs text-slate-400">Nessun elemento in questo mese.</div>'}
-          </div>
-        `;
-      };
+ const sel = field('select', 'Mese agenda', {className:'wide'}, M.map((x,i)=>[i, x.n]));
+ sel.value = calMonthIdx;
+ sel.onchange = () => {
+   calMonthIdx = +sel.value;
+   calDay = M[calMonthIdx].k === iso.slice(0,7) ? now.getDate() : 1;
+   render();
+ };
 
-      return `
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h2 class="text-xl font-extrabold">Scuola — ${esc(m.n)}</h2>
-              <p class="text-sm text-slate-500">Voti, verifiche, compiti e ripassi filtrati per mese. Media voti del mese: <strong class="text-blue-600 dark:text-blue-400">${media}</strong></p>
-            </div>
-          </div>
+ const EV_COLORS = ['#0b8043','#d50000','#f6bf26','#039be5','#8e24aa','#e67c73'];
+ const colorFor = (txt, idx) => {
+   const s = (txt || '').toLowerCase();
+   if(s.includes('verifica') || s.includes('interrog') || s.includes('esame') || s.includes('scad')) return '#d50000';
+   if(s.includes('calcio') || s.includes('sbarra') || s.includes('allen') || s.includes('corso')) return '#0b8043';
+   if(s.includes('b2') || s.includes('inglese') || s.includes('ai')) return '#039be5';
+   if(s.includes('finanz') || s.includes('banca') || s.includes('soldi')) return '#f6bf26';
+   return EV_COLORS[idx % EV_COLORS.length];
+ };
 
-          <!-- Form unificato -->
-          <form id="scuolaForm" class="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-            <select id="sTipo" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-              <option value="compito">Compito</option>
-              <option value="verifica">Verifica</option>
-              <option value="ripasso">Da ripassare</option>
-              <option value="voto">Voto</option>
-              <option value="prompt">Libreria Prompt</option>
-            </select>
-            <input id="sMateria" type="text" placeholder="Materia" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <input id="sTitolo" type="text" required placeholder="Descrizione / titolo" class="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <input id="sData" type="date" value="${m.k}-01" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <input id="sValore" type="number" step="0.25" min="1" max="10" placeholder="Voto (opz.)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <button type="submit" class="sm:col-span-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 cursor-pointer">
-              + Aggiungi in ${esc(m.n)}
-            </button>
-          </form>
-        </section>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${renderGroup('verifica', 'Verifiche')}
-          ${renderGroup('compito', 'Compiti')}
-          ${renderGroup('ripasso', 'Da ripassare')}
-          ${renderGroup('voto', 'Voti')}
-        </div>
-        ${renderGroup('prompt', 'Libreria Prompt (condivisa tra tutti i mesi)')}
-      `;
-    }
-
-    // =========================================================================
-    // TAB 3: DAVIDE RPG (Stile Fortnite, Health Bar, XP globale, Badge al 100%)
-    // =========================================================================
-    function buildDavideSVG(rarity) {
-      const auraOpacity = rarity.lv === 1 ? 0.12 : rarity.lv === 2 ? 0.35 : rarity.lv === 3 ? 0.55 : rarity.lv === 4 ? 0.78 : 0.95;
-      const crown = rarity.lv >= 5 ? `<path d="M98 42 L106 24 L120 34 L134 24 L142 42 Z" fill="#facc15" stroke="#92400e" stroke-width="2"/>` : '';
-      return `
-        <svg viewBox="0 0 240 280" class="w-52 sm:w-60 mx-auto drop-shadow-2xl">
-          <defs>
-            <radialGradient id="auraGrad" cx="50%" cy="45%" r="50%">
-              <stop offset="0%" stop-color="${rarity.color}" stop-opacity="${auraOpacity}" />
-              <stop offset="100%" stop-color="${rarity.color}" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-          <!-- Aura -->
-          <circle cx="120" cy="135" r="108" fill="url(#auraGrad)" class="aura-pulse" />
-          <circle cx="120" cy="135" r="88" fill="none" stroke="${rarity.color}" stroke-width="${rarity.lv >= 3 ? 3 : 1.5}" stroke-dasharray="${rarity.lv >= 4 ? '10 6' : 'none'}" opacity="0.7" />
-          <!-- Corona Leggendaria -->
-          ${crown}
-          <!-- Pedana stile Fortnite -->
-          <ellipse cx="120" cy="252" rx="70" ry="14" fill="#0f172a" stroke="${rarity.color}" stroke-width="3" />
-          <!-- Scarpe / Calze chiare -->
-          <ellipse cx="102" cy="246" rx="14" ry="7" fill="#e2e8f0" />
-          <ellipse cx="138" cy="246" rx="14" ry="7" fill="#e2e8f0" />
-          <!-- Pantaloni larghi neri -->
-          <path d="M92 162 L148 162 L152 244 L128 244 L120 190 L112 244 L88 244 Z" fill="#111827" stroke="${rarity.lv >= 3 ? rarity.color : '#1f2937'}" stroke-width="1.5"/>
-          <!-- Felpa nera con cappuccio sporty -->
-          <path d="M84 96 Q120 82 156 96 L166 168 L148 170 L144 128 L144 168 L96 168 L96 128 L92 170 L74 168 Z" fill="#18181b" stroke="${rarity.lv >= 2 ? rarity.color : '#27272a'}" stroke-width="1.8"/>
-          <!-- Dettagli sporty sul petto -->
-          <path d="M106 114 L106 124 M110 112 L110 124" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
-          <path d="M132 122 L138 114 L142 122 Z" fill="#f8fafc"/>
-          <!-- Mani -->
-          <circle cx="82" cy="172" r="7" fill="#d6a382" />
-          <circle cx="158" cy="172" r="7" fill="#d6a382" />
-          <!-- Collo & Testa -->
-          <rect x="112" y="79" width="16" height="14" rx="4" fill="#c99372" />
-          <ellipse cx="120" cy="64" rx="20" ry="23" fill="#d6a382" />
-          <!-- Capelli scuri -->
-          <path d="M99 58 Q102 39 120 39 Q138 39 141 58 Q133 49 120 51 Q107 49 99 58 Z" fill="#18181b" />
-          <!-- Sopracciglia & Occhi -->
-          <path d="M108 59 L116 58 M124 58 L132 59" stroke="#18181b" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="112" cy="63" r="2" fill="#0f172a"/>
-          <circle cx="128" cy="63" r="2" fill="#0f172a"/>
-          <!-- Bocca determinata -->
-          <path d="M114 74 Q120 76 126 74" stroke="#7c4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
-        </svg>
-      `;
-    }
-
-    function davide() {
-      const m = getMonthObj();
-      const st = monthStats(m);
-      const r = getRarity(st.pct);
-
-      // XP globale di tutti i mesi
-      let totalXP = 0, maxXP = 0;
-      const history = M.map(mo => {
-        const s = monthStats(mo);
-        totalXP += s.done * 10;
-        maxXP += s.total * 10;
-        const rar = getRarity(s.pct);
-        return { m: mo, s, rar };
-      });
-      const globalLevel = Math.floor(totalXP / 250) + 1;
-      const xpInLevel = totalXP % 250;
-
-      // Badge di reparto (100% richiesto)
-      const deptBadges = Object.keys(CAT).map(code => {
-        const d = st.byCat[code];
-        const unlocked = d.total > 0 && d.done === d.total;
-        return { name: CAT[code].n, unlocked, progress: `${d.done}/${d.total}` };
-      });
-
-      const specialBadges = [
-        { name: 'Perfetto Giornaliero', unlocked: st.dTotal > 0 && st.dDone === st.dTotal, progress: `${st.dDone}/${st.dTotal}` },
-        { name: 'Costanza Settimanale', unlocked: st.wTotal > 0 && st.wDone === st.wTotal, progress: `${st.wDone}/${st.wTotal}` },
-        { name: 'Mese Leggendario', unlocked: st.pct >= 90, progress: `${st.pct}%` }
-      ];
-
-      return `
-        <section class="rounded-3xl border-2 p-5 sm:p-6 bg-gradient-to-br ${r.bg} bg-white dark:bg-slate-900 shadow-lg" style="border-color:${r.border}">
-          <div class="flex flex-col md:flex-row items-center gap-6">
-            <div class="w-full md:w-1/2 text-center space-y-2">
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-black tracking-widest uppercase ${r.badge}">
-                LV.${r.lv} • ${r.name}
-              </span>
-              ${buildDavideSVG(r)}
-              <!-- Health Bar -->
-              <div class="max-w-sm mx-auto space-y-1">
-                <div class="flex justify-between text-xs font-bold">
-                  <span>HP MESE (${esc(m.n)})</span>
-                  <span>${st.pct} / 100 HP</span>
-                </div>
-                <div class="w-full h-5 rounded-full bg-slate-900 p-0.5 border border-slate-700">
-                  <div class="h-full rounded-full xp-stripe transition-all duration-500" style="width:${st.pct}%; background-color:${r.color}"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="w-full md:w-1/2 space-y-4">
-              <!-- XP Globale -->
-              <div class="bg-white/90 dark:bg-slate-950/70 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
-                <div class="flex justify-between items-center">
-                  <span class="font-extrabold text-sm">XP GLOBALE — LV. ${globalLevel}</span>
-                  <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${totalXP} XP totali</span>
-                </div>
-                <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                  <div class="h-full bg-indigo-500" style="width:${Math.round((xpInLevel / 250) * 100)}%"></div>
-                </div>
-                <div class="text-xs text-slate-500">${xpInLevel} / 250 XP verso il livello ${globalLevel + 1}</div>
-              </div>
-
-              <!-- Medaglie del mese (100% richiesto) -->
-              <div class="bg-white/90 dark:bg-slate-950/70 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
-                <h3 class="font-extrabold text-sm">Medaglie del Mese (100% reparto)</h3>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  ${[...deptBadges, ...specialBadges].map(b => `
-                    <div class="p-2 rounded-xl border text-center text-xs ${b.unlocked ? 'bg-amber-100 border-amber-400 text-amber-950 dark:bg-amber-900/40 dark:text-amber-200 font-bold' : 'bg-slate-100/70 border-slate-200 text-slate-400 dark:bg-slate-900 dark:border-slate-800'}">
-                      <div class="text-base">${b.unlocked ? '🏅' : '🔒'}</div>
-                      <div class="leading-tight mt-0.5">${esc(b.name)}</div>
-                      <div class="text-[10px] opacity-80">${b.progress}</div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Galleria Storico Badge -->
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-          <h3 class="font-extrabold text-base">Galleria Storico Livelli (Clicca un mese per aprirlo)</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            ${history.map(h => `
-              <button data-goto="${h.m.k}" class="p-3 rounded-xl border text-left transition cursor-pointer ${h.m.k === S.month ? 'ring-2 ring-blue-500' : ''} border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 hover:opacity-90">
-                <div class="text-xs font-bold">${esc(h.m.n)}</div>
-                <div class="text-[11px] font-black mt-1" style="color:${h.rar.color}">${h.rar.name}</div>
-                <div class="text-xs text-slate-500">${h.s.pct}% • ${h.s.done}/${h.s.total}</div>
-              </button>
-            `).join('')}
-          </div>
-        </section>
-      `;
-    }
-
-    // =========================================================================
-    // TAB 4: AGENDA
-    // =========================================================================
-    function agenda() {
-      const m = getMonthObj();
-      const events = S.agenda.filter(e => (e.data || '').startsWith(m.k)).sort((a, b) => (a.data + a.ora).localeCompare(b.data + b.ora));
-
-      return `
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-          <h2 class="text-xl font-extrabold">Agenda — ${esc(m.n)}</h2>
-          <form id="agendaForm" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <input id="aData" type="date" value="${m.k}-01" required class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <input id="aOra" type="time" value="15:00" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <input id="aTitolo" type="text" required placeholder="Evento / allenamento / scadenza" class="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <button type="submit" class="rounded-lg bg-slate-900 dark:bg-blue-600 text-white font-bold text-sm px-4 py-2 cursor-pointer">+ Aggiungi</button>
-          </form>
-          <div class="space-y-2">
-            ${events.length ? events.map(e => `
-              <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-sm">
-                <div><strong>${esc(e.data)} ${esc(e.ora || '')}</strong> — ${esc(e.titolo)}</div>
-                <button data-adel="${e.id}" class="text-xs text-rose-500 hover:underline cursor-pointer">Elimina</button>
-              </div>
-            `).join('') : '<div class="text-xs text-slate-400">Nessun evento per questo mese.</div>'}
-          </div>
-        </section>
-      `;
-    }
-
-    // =========================================================================
-    // TAB 5: FINANZA (60 / 20 / 20)
-    // =========================================================================
-    function finanza() {
-      const f = S.finanza;
-      const entrate = f.tx.filter(x => x.tipo === 'Entrata').reduce((s, x) => s + Number(x.importo || 0), 0);
-      const uscite = f.tx.filter(x => x.tipo === 'Uscita').reduce((s, x) => s + Number(x.importo || 0), 0);
-      const saldo = Number(f.saldoIniziale || 0) + entrate - uscite;
-
-      return `
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-            <div class="text-xs text-slate-500 font-semibold">Saldo Totale</div>
-            <div class="text-2xl font-extrabold mt-1">€ ${saldo.toFixed(2)}</div>
-          </div>
-          <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-2xl p-4">
-            <div class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">Fondo Intoccabile (60%)</div>
-            <div class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">€ ${(saldo * 0.6).toFixed(2)}</div>
-          </div>
-          <div class="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-2xl p-4">
-            <div class="text-xs text-blue-700 dark:text-blue-300 font-semibold">Obiettivi & B2 (20%)</div>
-            <div class="text-2xl font-extrabold text-blue-700 dark:text-blue-300 mt-1">€ ${(saldo * 0.2).toFixed(2)}</div>
-          </div>
-          <div class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4">
-            <div class="text-xs text-slate-600 dark:text-slate-300 font-semibold">Svago (20%)</div>
-            <div class="text-2xl font-extrabold mt-1">€ ${(saldo * 0.2).toFixed(2)}</div>
-          </div>
-        </section>
-
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
-          <div class="flex flex-wrap items-center gap-2 text-sm">
-            <label class="font-semibold">Saldo iniziale (€):</label>
-            <input id="fInit" type="number" step="0.01" value="${Number(f.saldoIniziale || 0)}" class="w-32 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2.5 py-1.5">
-            <button id="fInitSave" class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold cursor-pointer">Salva</button>
-          </div>
-
-          <form id="finForm" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <input id="fData" type="date" value="${S.month}-01" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <input id="fDesc" type="text" required placeholder="Descrizione" class="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <select id="fTipo" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-              <option value="Entrata">Entrata (+)</option>
-              <option value="Uscita">Uscita (-)</option>
-            </select>
-            <input id="fImp" type="number" step="0.01" min="0.01" required placeholder="€" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm">
-            <button type="submit" class="sm:col-span-5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 cursor-pointer">+ Registra movimento</button>
-          </form>
-
-          <div class="space-y-2">
-            ${f.tx.length ? f.tx.slice().reverse().map(x => `
-              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-sm">
-                <div><strong>${esc(x.desc)}</strong> <span class="text-xs text-slate-500">(${esc(x.data)})</span></div>
-                <div class="flex items-center gap-3">
-                  <span class="font-bold ${x.tipo === 'Entrata' ? 'text-emerald-600' : 'text-rose-600'}">${x.tipo === 'Entrata' ? '+' : '-'}€ ${Number(x.importo).toFixed(2)}</span>
-                  <button data-fdel="${x.id}" class="text-xs text-rose-500 hover:underline cursor-pointer">Elimina</button>
-                </div>
-              </div>
-            `).join('') : '<div class="text-xs text-slate-400">Nessun movimento registrato.</div>'}
-          </div>
-        </section>
-      `;
-    }
-
-    // =========================================================================
-    // RENDER & EVENT BINDING
-    // =========================================================================
-    function render() {
-      renderChrome();
-      const app = document.getElementById('app');
-      if (S.tab === 'abitudini') app.innerHTML = abitudini();
-      else if (S.tab === 'scuola') app.innerHTML = scuola();
-      else if (S.tab === 'davide') app.innerHTML = davide();
-      else if (S.tab === 'agenda') app.innerHTML = agenda();
-      else if (S.tab === 'finanza') app.innerHTML = finanza();
-
-      // Checkbox obiettivi
-      app.querySelectorAll('input[data-k]').forEach(cb => {
-        cb.onchange = () => {
-          S.t[cb.dataset.k] = cb.checked;
-          save();
-          render();
-        };
-      });
-
-      // Goto mese da Galleria Storico Davide
-      app.querySelectorAll('button[data-goto]').forEach(btn => {
-        btn.onclick = () => {
-          S.month = btn.dataset.goto;
-          save();
-          render();
-        };
-      });
-
-      // Scuola events
-      const sf = document.getElementById('scuolaForm');
-      if (sf) {
-        sf.onsubmit = e => {
-          e.preventDefault();
-          const data = document.getElementById('sData').value || `${S.month}-01`;
-          const item = {
-            id: Date.now(),
-            tipo: document.getElementById('sTipo').value,
-            materia: document.getElementById('sMateria').value.trim(),
-            titolo: document.getElementById('sTitolo').value.trim(),
-            data,
-            valore: document.getElementById('sValore').value.trim(),
-            done: false
-          };
-          if (!item.titolo) return;
-          S.scuola.push(item);
-          if (item.tipo !== 'prompt' && M.some(x => data.startsWith(x.k))) {
-            S.month = data.slice(0, 7);
-          }
-          save();
-          toast('Aggiunto in Scuola!');
-          render();
-        };
-      }
-      app.querySelectorAll('input[data-sid]').forEach(cb => {
-        cb.onchange = () => {
-          const it = S.scuola.find(x => String(x.id) === cb.dataset.sid);
-          if (it) it.done = cb.checked;
-          save();
-          render();
-        };
-      });
-      app.querySelectorAll('button[data-sdel]').forEach(btn => {
-        btn.onclick = () => {
-          S.scuola = S.scuola.filter(x => String(x.id) !== btn.dataset.sdel);
-          save();
-          render();
-        };
-      });
-
-      // Agenda events
-      const af = document.getElementById('agendaForm');
-      if (af) {
-        af.onsubmit = e => {
-          e.preventDefault();
-          S.agenda.push({
-            id: Date.now(),
-            data: document.getElementById('aData').value,
-            ora: document.getElementById('aOra').value,
-            titolo: document.getElementById('aTitolo').value.trim()
-          });
-          save();
-          toast('Evento aggiunto!');
-          render();
-        };
-      }
-      app.querySelectorAll('button[data-adel]').forEach(btn => {
-        btn.onclick = () => {
-          S.agenda = S.agenda.filter(x => String(x.id) !== btn.dataset.adel);
-          save();
-          render();
-        };
-      });
-
-      // Finanza events
-      const fInitSave = document.getElementById('fInitSave');
-      if (fInitSave) {
-        fInitSave.onclick = () => {
-          S.finanza.saldoIniziale = parseFloat(document.getElementById('fInit').value) || 0;
-          save();
-          toast('Saldo iniziale salvato!');
-          render();
-        };
-      }
-      const ff = document.getElementById('finForm');
-      if (ff) {
-        ff.onsubmit = e => {
-          e.preventDefault();
-          S.finanza.tx.push({
-            id: Date.now(),
-            data: document.getElementById('fData').value,
-            desc: document.getElementById('fDesc').value.trim(),
-            tipo: document.getElementById('fTipo').value,
-            importo: parseFloat(document.getElementById('fImp').value) || 0
-          });
-          save();
-          toast('Movimento registrato!');
-          render();
-        };
-      }
-      app.querySelectorAll('button[data-fdel]').forEach(btn => {
-        btn.onclick = () => {
-          S.finanza.tx = S.finanza.tx.filter(x => String(x.id) !== btn.dataset.fdel);
-          save();
-          render();
-        };
-      });
-    }
-
-    // Export / Import / Reset
-    document.getElementById('exportBtn').onclick = () => {
-      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'percorso-2027-dati.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      toast('Backup esportato!');
-    };
-
-    document.getElementById('importInput').onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          S = { ...structuredClone(DEFAULT_STATE), ...parsed, t: parsed.t || {} };
-          save();
-          render();
-          toast('Dati importati con successo!');
-        } catch (err) {
-          toast('File JSON non valido.');
-        }
-      };
-      reader.readAsText(file);
-    };
-
-    document.getElementById('resetAllBtn').onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      S = structuredClone(DEFAULT_STATE);
-      render();
-      toast('Dati azzerati.');
-    };
-
-    render();
-  </script>
-</body>
-</html>
+ const calWrap = el('div', {className:'cal-wrap'});
+ const hdRow = el('div', {style:'display:grid;grid-template-columns:repeat(7,minmax(0,1fr))'});
+ ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'
