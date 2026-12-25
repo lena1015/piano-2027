@@ -143,7 +143,7 @@ const S={
   {k:'p',m:'Tutor di studio',t:PROMPT,d:''}
  ],
  t:{'2026-12.w0.1':true,'2026-12.w0.2':true,'2026-12.w0.3':true,'2026-12.w0.4':true,'2026-12.w1.1':true,'2026-12.w1.2':true,'2026-12.w2.3':true,'2026-12.m1':true},
- events:{'2026-12-26':[{id:'e1',time:'10:00',title:'Chimica + Biologia'}],'2026-12-29':[{id:'e2',time:'16:00',title:'Corsa 2/2'}]},
+ S:{'2026-12.w0.1':true,'2026-12.w0.2':true,'2026-12.w0.3':true,'2026-12.w0.4':true,'2026-12.w1.1':true,'2026-12.w1.2':true,'2026-12.w2.3':true,'2026-12.m1':true},
  deadlines:[{d:'2027-01-06',t:'Consegna esercizi Chimica, Matematica e Fisica'},{d:'2027-01-07',t:'Interrogazione Storia e Filosofia'}]
 };
 
@@ -242,30 +242,19 @@ function agenda(){
  for(let g=1;g<=31;g++){
   const cell=el('button',{type:'button',className:'cal-cell'+(g===today?' today':'')+(g===calDay?' sel':'')});
   cell.append(el('div',{className:'cal-num'},String(g)));
-  (S.events['2026-12-'+pad(g)]||[]).forEach(ev=>cell.append(el('span',{className:'ev-pill'},ev.title)));
   cell.onclick=()=>{calDay=g;render()};
   grid.append(cell);
  }
  calWrap.append(grid);
- const evKey='2026-12-'+pad(calDay),evs=S.events[evKey]||[];
- const evForm=el('form',{className:'full'});
- const evT=el('input',{type:'time',value:'15:00'}),evTitle=el('input',{placeholder:'Nuovo evento del giorno'});
- evForm.append(evT,evTitle,el('button',{type:'submit',className:'go full'},'Aggiungi evento'));
- evForm.onsubmit=e=>{e.preventDefault();if(!evTitle.value.trim())return;S.events[evKey]=evs.concat({id:Date.now(),time:evT.value,title:evTitle.value.trim()});evTitle.value='';render()};
- const evBox=box(...(evs.length?evs.map(ev=>row(ev.time,ev.title)):[mut('Nessun evento per il '+calDay+'/12.')]),evForm);
+ const evKey='2026-12-'+pad(calDay);
  const dlForm=el('form',{className:'full'});
  const dlD=el('input',{type:'date',value:evKey}),dlTxt=el('input',{placeholder:'Es. Consegna relazione o verifica'});
  dlForm.append(dlD,dlTxt,el('button',{type:'submit',className:'go full'},'Aggiungi scadenza'));
  dlForm.onsubmit=e=>{e.preventDefault();if(!dlD.value||!dlTxt.value.trim())return;S.deadlines.push({d:dlD.value,t:dlTxt.value.trim()});dlTxt.value='';render()};
  const dlBox=box(...(S.deadlines.length?S.deadlines.map((x,i)=>{const b=el('button',{type:'button',className:'del',textContent:'×'});b.onclick=()=>{S.deadlines.splice(i,1);render()};return row(itd(x.d),x.t,b)}):[mut('Nessuna scadenza inserita.')]),dlForm);
 
- // Galleria storica di Agenda (eventi + scadenze archiviati per data)
- const histItems=[];
- Object.entries(S.events||{}).forEach(([d,list])=>{
-  (list||[]).forEach(ev=>histItems.push({d,type:'Evento',meta:ev.time||'',text:ev.title}));
- });
- (S.deadlines||[]).forEach(x=>histItems.push({d:x.d,type:'Scadenza',meta:'',text:x.t}));
- histItems.sort((a,b)=>b.d.localeCompare(a.d));
+ // Galleria storica di Agenda (scadenze archiviate per data)
+ const histItems=(S.deadlines||[]).map(x=>({d:x.d,type:'Scadenza',text:x.t})).sort((a,b)=>b.d.localeCompare(a.d));
  const months=[...new Set(histItems.map(x=>x.d.slice(0,7)))];
  const filterBar=el('div',{className:'ag-hist-bar'});
  const allBtn=el('button',{type:'button',className:'ag-hist-chip'+(agHistFilter==='all'?' active':''),textContent:'Tutti ('+histItems.length+')'});
@@ -280,12 +269,12 @@ function agenda(){
  const histBox=box(
   filterBar,
   ...(filtered.length
-   ?filtered.map(it=>row(itd(it.d),`[${it.type}${it.meta?' · '+it.meta:''}] ${it.text}`))
+   ?filtered.map(it=>row(itd(it.d),`[${it.type}] ${it.text}`))
    :[mut('Nessun elemento in galleria per il filtro selezionato.')]
   )
  );
 
- return el('div',{},h2('Dicembre 2026'),calWrap,h2('Eventi del giorno'),evBox,h2('Scadenze'),dlBox,h2('Galleria storica Agenda'),histBox);
+ return el('div',{},h2('Dicembre 2026'),calWrap,h2('Scadenze'),dlBox,h2('Galleria storica Agenda'),histBox);
 }
 
 function abitudini(){
@@ -385,13 +374,18 @@ function finanza(){
 }
 
 function render(){
- const nav=$('nav');nav.innerHTML='';
- ['Davide','Agenda','Abitudini','Scuola','Finanza'].forEach(t=>{
-  const b=el('button',{type:'button',className:t===tab?'sel':'','aria-pressed':t===tab?'true':'false',textContent:t});
-  b.onclick=()=>{tab=t;render()};nav.append(b);
- });
- const app=$('app');app.innerHTML='';
- app.append(tab==='Davide'?davide():tab==='Agenda'?agenda():tab==='Abitudini'?abitudini():tab==='Scuola'?scuola():finanza());
+ try{
+  const nav=$('nav');nav.innerHTML='';
+  ['Davide','Agenda','Abitudini','Scuola','Finanza'].forEach(t=>{
+   const b=el('button',{type:'button',className:t===tab?'sel':'','aria-pressed':t===tab?'true':'false',textContent:t});
+   b.onclick=()=>{tab=t;render()};nav.append(b);
+  });
+  const app=$('app');app.innerHTML='';
+  app.append(tab==='Davide'?davide():tab==='Agenda'?agenda():tab==='Abitudini'?abitudini():tab==='Scuola'?scuola():finanza());
+ }catch(err){
+  const app=$('app');
+  if(app)app.innerHTML='<div class="box"><div class="row"><span class="neg">Errore anteprima: '+(err&&err.message?err.message:err)+'</span></div></div>';
+ }
 }
 $('exp').onclick=()=>toast('Esportazione disabilitata in anteprima');
 $('imp').onclick=()=>toast('Importazione disabilitata in anteprima');
