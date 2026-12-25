@@ -353,3 +353,19 @@ function finanza(){
  const list=box(...S.tx.map(x=>row(itd(x.d),x.n+' ('+x.c+' · '+x.p+')',el('strong',{className:x.c==='Entrate'?'':'neg'},(x.c==='Entrate'?'+':'-')+eur(x.i)))));
  return el('div',{},h2('Saldo'),summary,h2('Le 3 buste'),bBox,h2('Movimenti'),list);
 }
+
+function render(){
+ const nav=$('nav');nav.innerHTML='';
+ ['Davide','Agenda','Abitudini','Scuola','Finanza'].forEach(t=>{
+  const b=el('button',{type:'button',className:t===tab?'sel':'','aria-pressed':t===tab?'true':'false',textContent:t});
+  b.onclick=()=>{tab=t;render()};nav.append(b);
+ });
+ const app=$('app');app.innerHTML='';
+ app.append(tab==='Davide'?davide():tab==='Agenda'?agenda():tab==='Abitudini'?abitudini():tab==='Scuola'?scuola():finanza());
+}
+$('exp').onclick=()=>toast('Esportazione disabilitata in anteprima');
+$('imp').onclick=()=>toast('Importazione disabilitata in anteprima');
+render();
+</script>
+</body>
+</html>
