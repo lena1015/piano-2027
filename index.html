@@ -72,6 +72,9 @@ textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{pa
 .hist-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .hist-chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
 .hist-chip.unlocked{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc)}
+.ag-hist-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ag-hist-chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.ag-hist-chip.active{background:var(--acc);color:#fff;border-color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;z-index:50}
 </style>
 </head>
@@ -152,7 +155,7 @@ const row=(a,b,...c)=>el('div',{className:'row'},...(a?[el('small',{},a)]:[]),el
 function bar(p){const i=el('i');i.style.width=Math.max(0,Math.min(100,p))+'%';return el('div',{className:'bar'},i)}
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(window._tt);window._tt=setTimeout(()=>t.hidden=true,1800)}
 
-let tab='Davide',day=25,calDay=25;
+let tab='Davide',day=25,calDay=25,agHistFilter='all';
 
 function calcStats(){
  const m=M[0];
@@ -255,7 +258,34 @@ function agenda(){
  dlForm.append(dlD,dlTxt,el('button',{type:'submit',className:'go full'},'Aggiungi scadenza'));
  dlForm.onsubmit=e=>{e.preventDefault();if(!dlD.value||!dlTxt.value.trim())return;S.deadlines.push({d:dlD.value,t:dlTxt.value.trim()});dlTxt.value='';render()};
  const dlBox=box(...(S.deadlines.length?S.deadlines.map((x,i)=>{const b=el('button',{type:'button',className:'del',textContent:'×'});b.onclick=()=>{S.deadlines.splice(i,1);render()};return row(itd(x.d),x.t,b)}):[mut('Nessuna scadenza inserita.')]),dlForm);
- return el('div',{},h2('Dicembre 2026'),calWrap,h2('Eventi del giorno'),evBox,h2('Scadenze'),dlBox);
+
+ // Galleria storica di Agenda (eventi + scadenze archiviati per data)
+ const histItems=[];
+ Object.entries(S.events||{}).forEach(([d,list])=>{
+  (list||[]).forEach(ev=>histItems.push({d,type:'Evento',meta:ev.time||'',text:ev.title}));
+ });
+ (S.deadlines||[]).forEach(x=>histItems.push({d:x.d,type:'Scadenza',meta:'',text:x.t}));
+ histItems.sort((a,b)=>b.d.localeCompare(a.d));
+ const months=[...new Set(histItems.map(x=>x.d.slice(0,7)))];
+ const filterBar=el('div',{className:'ag-hist-bar'});
+ const allBtn=el('button',{type:'button',className:'ag-hist-chip'+(agHistFilter==='all'?' active':''),textContent:'Tutti ('+histItems.length+')'});
+ allBtn.onclick=()=>{agHistFilter='all';render()};
+ filterBar.append(allBtn);
+ months.forEach(ym=>{
+  const b=el('button',{type:'button',className:'ag-hist-chip'+(agHistFilter===ym?' active':''),textContent:ym});
+  b.onclick=()=>{agHistFilter=ym;render()};
+  filterBar.append(b);
+ });
+ const filtered=agHistFilter==='all'?histItems:histItems.filter(x=>x.d.startsWith(agHistFilter));
+ const histBox=box(
+  filterBar,
+  ...(filtered.length
+   ?filtered.map(it=>row(itd(it.d),`[${it.type}${it.meta?' · '+it.meta:''}] ${it.text}`))
+   :[mut('Nessun elemento in galleria per il filtro selezionato.')]
+  )
+ );
+
+ return el('div',{},h2('Dicembre 2026'),calWrap,h2('Eventi del giorno'),evBox,h2('Scadenze'),dlBox,h2('Galleria storica Agenda'),histBox);
 }
 
 function abitudini(){
