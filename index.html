@@ -231,7 +231,7 @@ let scuolaMonthIdx=Math.max(0,M.findIndex(m=>m.k===initIso.slice(0,7)));
 let calMonthIdx=Math.max(0,M.findIndex(m=>m.k===initIso.slice(0,7)));
 let calDay=initIso.slice(0,7)===M[calMonthIdx].k?initNow.getDate():1;
 let histFilter='all';
-
+let daysScrollPos=0;
 function showToast(msg){
   const t=$('toast');if(!t)return;t.textContent=msg;t.hidden=false;
   clearTimeout(window._tt);window._tt=setTimeout(()=>{t.hidden=true;},2200);
@@ -413,15 +413,16 @@ function agenda(){
 function abitudini(){
  const m=M[mi],st=calcMonthStats(mi),[y,mm]=m.k.split('-').map(Number),last=new Date(y,mm,0).getDate(),first=mi===0?7:1;
  const sel=field('select','Mese Abitudini',{className:'wide'},M.map((x,i)=>[i,x.n]));
- sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=M[mi].k===isoOf(new Date()).slice(0,7)?new Date().getDate():1;render()};
+ sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=M[mi].k===isoOf(new Date()).slice(0,7)?new Date().getDate():1;daysScrollPos=0;render()};
  const strip=el('div',{className:'days'});
+ strip.onscroll=()=>{daysScrollPos=strip.scrollLeft};
  for(let g=first;g<=last;g++){
    const b=el('button',{type:'button',className:g===day?'sel':'','aria-pressed':g===day?'true':'false',textContent:String(g)});
-   b.onclick=()=>{const sl=strip.scrollLeft;day=g;render();const ns=document.querySelector('.days');if(ns)ns.scrollLeft=sl};
+   b.onclick=()=>{daysScrollPos=strip.scrollLeft;day=g;render()};
    strip.append(b);
  }
 
- // Obiettivi giornalieri: spunta, modifica (testo + intervallo giorni) ed eliminazione
+ // Obiettivi giornalieri: spunta, modifica testo ed eliminazione
  const dItems=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b);
  const dRows=dItems.map(x=>{
    const wrap=el('div',{className:'row'});
@@ -432,20 +433,16 @@ function abitudini(){
    editBtn.onclick=()=>{
      wrap.innerHTML='';
      const tInp=field('input','Testo obiettivo',{value:x.t,className:'full'});
-     const aInp=field('input','Giorno inizio',{type:'number',min:1,max:last,value:x.a});
-     const bInp=field('input','Giorno fine',{type:'number',min:1,max:last,value:x.b});
      const saveBtn=el('button',{type:'button',className:'go edit-btn',textContent:'Salva'});
      const cancelBtn=el('button',{type:'button',className:'edit-btn',textContent:'Annulla'});
      saveBtn.onclick=()=>{
        const nt=tInp.value.trim();if(!nt)return;
-       const na=Math.max(1,Math.min(last,parseInt(aInp.value,10)||1));
-       const nb=Math.max(na,Math.min(last,parseInt(bInp.value,10)||last));
-       m.d[x.i]=na===1&&nb===31?nt:[nt,na,nb];
+       m.d[x.i]=nt;
        save();render();showToast('Obiettivo giornaliero aggiornato');
      };
      cancelBtn.onclick=()=>render();
      wrap.style.flexWrap='wrap';
-     wrap.append(tInp,aInp,bInp,saveBtn,cancelBtn);
+     wrap.append(tInp,saveBtn,cancelBtn);
    };
    rmBtn.onclick=()=>{
      m.d.splice(x.i,1);
@@ -455,18 +452,14 @@ function abitudini(){
    return wrap;
  });
 
- // Form per aggiungere un nuovo obiettivo giornaliero al mese/giorno corrente
+ // Form per aggiungere un nuovo obiettivo giornaliero al mese corrente
  const addDayForm=el('form',{className:'full'});
  const dTxt=field('input','Nuovo obiettivo giornaliero',{placeholder:'Es. 10 min shadowing inglese',className:'full'});
- const dFrom=field('input','Dal giorno',{type:'number',min:1,max:last,value:day});
- const dTo=field('input','Al giorno',{type:'number',min:1,max:last,value:last});
- addDayForm.append(dTxt,dFrom,dTo,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
+ addDayForm.append(dTxt,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
  addDayForm.onsubmit=e=>{
    e.preventDefault();
    const nt=dTxt.value.trim();if(!nt)return;
-   const na=Math.max(1,Math.min(last,parseInt(dFrom.value,10)||1));
-   const nb=Math.max(na,Math.min(last,parseInt(dTo.value,10)||last));
-   m.d.push(na===1&&nb===31?nt:[nt,na,nb]);
+   m.d.push(nt);
    save();render();showToast('Obiettivo giornaliero aggiunto');
  };
 
@@ -657,8 +650,14 @@ function render(){
     b.onclick=()=>{tab=t;render()};nav.append(b);
   });
   const app=$('app');if(!app)return;
+  const curDays=app.querySelector('.days');
+  if(curDays)daysScrollPos=curDays.scrollLeft;
   app.innerHTML='';
   app.append(tab==='Davide'?davide():tab==='Agenda'?agenda():tab==='Abitudini'?abitudini():tab==='Scuola'?scuola():finanza());
+  if(tab==='Abitudini'){
+    const nextDays=app.querySelector('.days');
+    if(nextDays)nextDays.scrollLeft=daysScrollPos;
+  }
   const errBox=$('errBox');if(errBox)errBox.hidden=true;
  }catch(err){
   console.error(err);
