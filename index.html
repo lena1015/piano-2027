@@ -476,6 +476,19 @@ function scuola(){
  const vot=S.sc.filter(x=>x.k==='g'&&inMonth(x));
  const comp=S.sc.filter(x=>x.k==='c'&&inMonth(x));
  const pr=S.sc.filter(x=>x.k==='p');
+ const votNums=vot.map(x=>{const match=String(x.t).replace(',','.').match(/(\d+(?:\.\d+)?)/);return match?parseFloat(match[1]):NaN}).filter(n=>!Number.isNaN(n)&&n>=1&&n<=10);
+ const avg=votNums.length?(votNums.reduce((a,b)=>a+b,0)/votNums.length):null;
+ const statsBox=box(
+   el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap'},
+     el('div',{},mut('Media voti del mese'),el('div',{className:'big',style:'font-size:32px'},avg!==null?avg.toFixed(2).replace('.',','):'—')),
+     el('div',{style:'text-align:right'},mut('Numero di voti'),el('div',{style:'font-size:24px;font-weight:700'},String(vot.length)))
+   )
+ );
+ if(!S.paghetta||typeof S.paghetta!=='object')S.paghetta={};
+ const pagInp=field('input','Paghetta Papà',{placeholder:'Es. 20 € oppure nota...',value:S.paghetta[m.k]||'',className:'wide'});
+ const pagBtn=el('button',{type:'button',className:'go'},'Salva');
+ pagBtn.onclick=()=>{S.paghetta[m.k]=pagInp.value.trim();save();showToast('Paghetta Papà salvata')};
+ const pagBox=box(el('div',{style:'display:flex;gap:8px;padding:10px 0;align-items:center'},pagInp,pagBtn));
  const f=el('form',{className:'full'});
  const tipo=field('select','Tipo',{},[['v','Verifica'],['g','Voto'],['c','Compito'],['p','Prompt AI']]);
  const dt=field('input','Data',{type:'date',value:m.k+'-01'});
@@ -485,6 +498,8 @@ function scuola(){
  f.onsubmit=e=>{e.preventDefault();if(!mat.value.trim()||!txt.value.trim())return;S.sc.push({k:tipo.value,m:mat.value.trim(),t:txt.value.trim(),d:dt.value});save();render()};
  const extra=m.k==='2026-12'?[h2('Programma studio — Vacanze di Natale (23/12 – 06/01)'),box(...XMAS.map((t,i)=>el('label',{className:'row'},tick('xmas.'+i),el('span',{},t))))]:[];
  return el('div',{},h2('Scuola — '+m.n),sel,
+   h3('Riepilogo voti'),statsBox,
+   h3('Paghetta Papà'),pagBox,
    h3('Verifiche'),box(...(ver.length?ver.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessuna verifica inserita.')])),
    h3('Voti'),box(...(vot.length?vot.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun voto inserito.')])),
    h3('Compiti e priorità'),box(...(comp.length?comp.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun compito inserito.')])),
