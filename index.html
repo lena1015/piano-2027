@@ -410,16 +410,21 @@ function agenda(){
 function abitudini(){
  const m=M[mi],st=calcMonthStats(mi),[y,mm]=m.k.split('-').map(Number),last=new Date(y,mm,0).getDate(),first=mi===0?7:1;
  const sel=field('select','Mese Abitudini',{className:'wide'},M.map((x,i)=>[i,x.n]));
- sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=M[mi].k===isoOf(new Date()).slice(0,7)?new Date().getDate():1;render()};
+ sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=M[mi].k===isoOf(new Date()).slice(0,7)?new Date().getDate():1;window._centerDays=true;render()};
  const strip=el('div',{className:'days'});
  for(let g=first;g<=last;g++){
    const b=el('button',{type:'button',className:g===day?'sel':'','aria-pressed':g===day?'true':'false',textContent:String(g)});
-   b.onclick=()=>{const sl=strip.scrollLeft;day=g;render();const ns=document.querySelector('.days');if(ns)ns.scrollLeft=sl};
+   b.onclick=()=>{const sl=strip.scrollLeft;day=g;window._daysScroll=sl;window._centerDays=false;render()};
    strip.append(b);
  }
  requestAnimationFrame(()=>{
-   const activeBtn=strip.querySelector('button.sel');
-   if(activeBtn)strip.scrollLeft=activeBtn.offsetLeft-strip.clientWidth/2+activeBtn.offsetWidth/2;
+   if(window._centerDays){
+     const activeBtn=strip.querySelector('button.sel');
+     if(activeBtn)strip.scrollLeft=activeBtn.offsetLeft-strip.clientWidth/2+activeBtn.offsetWidth/2;
+     window._centerDays=false;
+   }else if(typeof window._daysScroll==='number'){
+     strip.scrollLeft=window._daysScroll;
+   }
  });
  const dRows=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b).map(x=>el('label',{className:'row'},tick(m.k+'.d'+x.i+'.'+day),el('span',{},x.t)));
  const dBox=box(...dRows);
@@ -532,7 +537,7 @@ function render(){
   nav.innerHTML='';
   ['Davide','Agenda','Abitudini','Scuola','Finanza'].forEach(t=>{
     const b=el('button',{type:'button',className:t===tab?'sel':'','aria-pressed':t===tab?'true':'false',textContent:t});
-    b.onclick=()=>{tab=t;render()};nav.append(b);
+    b.onclick=()=>{if(t==='Abitudini'&&tab!=='Abitudini')window._centerDays=true;tab=t;render()};nav.append(b);
   });
   const app=$('app');if(!app)return;
   app.innerHTML='';
