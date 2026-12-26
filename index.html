@@ -412,20 +412,12 @@ function abitudini(){
  const sel=field('select','Mese Abitudini',{className:'wide'},M.map((x,i)=>[i,x.n]));
  sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=M[mi].k===isoOf(new Date()).slice(0,7)?new Date().getDate():1;window._centerDays=true;render()};
  const strip=el('div',{className:'days'});
+ strip.onscroll=()=>{window._daysScroll=strip.scrollLeft;};
  for(let g=first;g<=last;g++){
    const b=el('button',{type:'button',className:g===day?'sel':'','aria-pressed':g===day?'true':'false',textContent:String(g)});
-   b.onclick=()=>{const sl=strip.scrollLeft;day=g;window._daysScroll=sl;window._centerDays=false;render()};
+   b.onclick=()=>{window._daysScroll=strip.scrollLeft;day=g;window._centerDays=false;render()};
    strip.append(b);
  }
- requestAnimationFrame(()=>{
-   if(window._centerDays){
-     const activeBtn=strip.querySelector('button.sel');
-     if(activeBtn)strip.scrollLeft=activeBtn.offsetLeft-strip.clientWidth/2+activeBtn.offsetWidth/2;
-     window._centerDays=false;
-   }else if(typeof window._daysScroll==='number'){
-     strip.scrollLeft=window._daysScroll;
-   }
- });
  const dRows=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b).map(x=>el('label',{className:'row'},tick(m.k+'.d'+x.i+'.'+day),el('span',{},x.t)));
  const dBox=box(...dRows);
 
@@ -453,7 +445,7 @@ function abitudini(){
  const oDep=field('select','Settore',{},Object.entries(DEP));
  const oType=field('select','Tipo obiettivo',{},[['w','Settimanale (scegli settimane)'],['m','Mensile']]);
  const oTxt=field('input','Testo obiettivo',{placeholder:'Nuovo obiettivo settimanale o mensile',className:'full'});
- const wkChecks=[1,2,3,4].map(()=>el('input',{type:'checkbox',checked:true}));
+ const wkChecks=[1,2,3,4].map(q=>el('input',{type:'checkbox',checked:true}));
  const wkWrap=el('div',{className:'full wk',style:'align-items:center;gap:12px;padding:4px 0'},mut('Settimane:'),...[1,2,3,4].map((q,i)=>el('label',{style:'display:flex;align-items:center;gap:4px;font-size:13px;color:var(--fg)'},wkChecks[i],'S'+q)));
  oType.onchange=()=>{wkWrap.style.display=oType.value==='w'?'flex':'none'};
  addObjForm.append(oDep,oType,wkWrap,oTxt,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo al settore'));
@@ -476,24 +468,20 @@ function scuola(){
  const m=M[scuolaMonthIdx];
  const sel=field('select','Mese Scuola',{className:'wide'},M.map((x,i)=>[i,x.n]));
  sel.value=scuolaMonthIdx;sel.onchange=()=>{scuolaMonthIdx=+sel.value;render()};
- const inMonth=x=>!x.d||x.d.slice(0,7)===m.k;
- const ver=S.sc.filter(x=>x.k==='v'&&inMonth(x));
- const vot=S.sc.filter(x=>x.k==='g'&&inMonth(x));
- const comp=S.sc.filter(x=>x.k==='c'&&inMonth(x));
- const pr=S.sc.filter(x=>x.k==='p');
- const votNums=vot.map(x=>{const match=String(x.t).replace(',','.').match(/(\d+(?:\.\d+)?)/);return match?parseFloat(match[1]):NaN}).filter(n=>!Number.isNaN(n)&&n>=1&&n<=10);
- const avg=votNums.length?(votNums.reduce((a,b)=>a+b,0)/votNums.length):null;
+ const inMonth=x=>x.k==='p'||!x.d||x.d.slice(0,7)===m.k;
+ const ver=S.sc.filter(x=>x.k==='v'&&inMonth(x)),vot=S.sc.filter(x=>x.k==='g'&&inMonth(x)),comp=S.sc.filter(x=>x.k==='c'&&inMonth(x)),pr=S.sc.filter(x=>x.k==='p');
+
+ const votNums=vot.map(x=>{const match=String(x.t).match(/\d+(?:[.,]\d+)?/);return match?num(match[0]):NaN;}).filter(n=>!Number.isNaN(n)&&n>=1&&n<=10);
+ const media=votNums.length?(votNums.reduce((a,b)=>a+b,0)/votNums.length).toFixed(2).replace('.',','):'—';
+ S.paghetta=S.paghetta||{};
+ const pagInp=field('input','Paghetta Papà',{placeholder:'Es. 30 € / Note paghetta',value:S.paghetta[m.k]||'',className:'wide'});
+ pagInp.onchange=()=>{S.paghetta[m.k]=pagInp.value;save();showToast('Paghetta salvata');};
  const statsBox=box(
-   el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap'},
-     el('div',{},mut('Media voti del mese'),el('div',{className:'big',style:'font-size:32px'},avg!==null?avg.toFixed(2).replace('.',','):'—')),
-     el('div',{style:'text-align:right'},mut('Numero di voti'),el('div',{style:'font-size:24px;font-weight:700'},String(vot.length)))
-   )
+   el('div',{className:'row'},el('span',{},'Media voti ('+m.n+')'),el('strong',{style:'color:var(--acc)'},media)),
+   el('div',{className:'row'},el('span',{},'Numero di voti'),el('strong',{},String(vot.length))),
+   el('div',{className:'row',style:'flex-direction:column;align-items:stretch;gap:6px'},el('small',{style:'width:auto'},'Paghetta Papà'),pagInp)
  );
- if(!S.paghetta||typeof S.paghetta!=='object')S.paghetta={};
- const pagInp=field('input','Paghetta Papà',{placeholder:'Es. 20 € oppure nota...',value:S.paghetta[m.k]||'',className:'wide'});
- const pagBtn=el('button',{type:'button',className:'go'},'Salva');
- pagBtn.onclick=()=>{S.paghetta[m.k]=pagInp.value.trim();save();showToast('Paghetta Papà salvata')};
- const pagBox=box(el('div',{style:'display:flex;gap:8px;padding:10px 0;align-items:center'},pagInp,pagBtn));
+
  const f=el('form',{className:'full'});
  const tipo=field('select','Tipo',{},[['v','Verifica'],['g','Voto'],['c','Compito'],['p','Prompt AI']]);
  const dt=field('input','Data',{type:'date',value:m.k+'-01'});
@@ -503,8 +491,7 @@ function scuola(){
  f.onsubmit=e=>{e.preventDefault();if(!mat.value.trim()||!txt.value.trim())return;S.sc.push({k:tipo.value,m:mat.value.trim(),t:txt.value.trim(),d:dt.value});save();render()};
  const extra=m.k==='2026-12'?[h2('Programma studio — Vacanze di Natale (23/12 – 06/01)'),box(...XMAS.map((t,i)=>el('label',{className:'row'},tick('xmas.'+i),el('span',{},t))))]:[];
  return el('div',{},h2('Scuola — '+m.n),sel,
-   h3('Riepilogo voti'),statsBox,
-   h3('Paghetta Papà'),pagBox,
+   h3('Riepilogo voti e Paghetta Papà'),statsBox,
    h3('Verifiche'),box(...(ver.length?ver.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessuna verifica inserita.')])),
    h3('Voti'),box(...(vot.length?vot.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun voto inserito.')])),
    h3('Compiti e priorità'),box(...(comp.length?comp.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun compito inserito.')])),
@@ -521,14 +508,14 @@ function finanza(){
  const summary=box(el('div',{style:'padding:10px 0'},mut('Saldo attuale'),el('div',{className:'big'},eur(saldo)),mut(`Entrate: ${eur(ent)} · Uscite: ${eur(usc)}`)));
  const f=el('form',{className:'full'});
  const d=field('input','Data',{type:'date',value:isoOf(new Date())});
- const n=field('input','Descrizione',{placeholder:'Descrizione movimento'});
+ const n=field('input','Descrizione',{placeholder:'Descrizione pagamento / movimento'});
  const c=field('select','Categoria',{},[['Entrate','Entrate'],['Svago','Svago'],['Regalo','Regalo'],['Obiettivi','Obiettivi']]);
  const i=field('input','Importo',{type:'number',step:'0.01',placeholder:'Importo (€)'});
  const p=field('select','Metodo',{className:'full'},[['Carta','Carta'],['Contanti','Contanti']]);
- f.append(d,c,n,i,p,el('button',{type:'submit',className:'go full'},'Aggiungi pagamento / movimento'));
+ f.append(d,c,n,i,p,el('button',{type:'submit',className:'go full'},'Aggiungi pagamento'));
  f.onsubmit=e=>{e.preventDefault();const val=num(i.value);if(!n.value.trim()||Number.isNaN(val)||val<=0)return;S.tx.unshift({d:d.value,n:n.value.trim(),c:c.value,i:val,p:p.value});save();render()};
  const list=box(...S.tx.map(x=>row(itd(x.d),x.n+' ('+x.c+' · '+x.p+')',el('strong',{className:x.c==='Entrate'?'':'neg'},(x.c==='Entrate'?'+':'-')+eur(x.i)),del(S.tx,x))));
- return el('div',{},h2('Saldo'),summary,h2('Le 3 buste'),bBox,h3('Nuovo pagamento / movimento'),box(f),h2('Movimenti'),list);
+ return el('div',{},h2('Saldo'),summary,h2('Le 3 buste'),bBox,h3('Nuovo pagamento'),box(f),h2('Movimenti'),list);
 }
 
 function render(){
@@ -542,6 +529,19 @@ function render(){
   const app=$('app');if(!app)return;
   app.innerHTML='';
   app.append(tab==='Davide'?davide():tab==='Agenda'?agenda():tab==='Abitudini'?abitudini():tab==='Scuola'?scuola():finanza());
+  if(tab==='Abitudini'){
+    const ns=app.querySelector('.days');
+    if(ns){
+      if(window._centerDays){
+        const activeBtn=ns.querySelector('button.sel');
+        if(activeBtn)ns.scrollLeft=activeBtn.offsetLeft-ns.clientWidth/2+activeBtn.offsetWidth/2;
+        window._daysScroll=ns.scrollLeft;
+        window._centerDays=false;
+      }else if(typeof window._daysScroll==='number'){
+        ns.scrollLeft=window._daysScroll;
+      }
+    }
+  }
   const errBox=$('errBox');if(errBox)errBox.hidden=true;
  }catch(err){
   console.error(err);
