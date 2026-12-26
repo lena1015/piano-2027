@@ -417,6 +417,10 @@ function abitudini(){
    b.onclick=()=>{const sl=strip.scrollLeft;day=g;render();const ns=document.querySelector('.days');if(ns)ns.scrollLeft=sl};
    strip.append(b);
  }
+ requestAnimationFrame(()=>{
+   const activeBtn=strip.querySelector('button.sel');
+   if(activeBtn)strip.scrollLeft=activeBtn.offsetLeft-strip.clientWidth/2+activeBtn.offsetWidth/2;
+ });
  const dRows=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b).map(x=>el('label',{className:'row'},tick(m.k+'.d'+x.i+'.'+day),el('span',{},x.t)));
  const dBox=box(...dRows);
 
