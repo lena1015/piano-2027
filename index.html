@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-rev" content="2026-12-25-preview-fix">
+<meta name="app-rev" content="2026-12-25-full-preview">
 <title>Percorso di crescita 2027</title>
 <style>
 :root{--bg:#eef3f0;--card:#fff;--fg:#14241d;--mut:#5b6d64;--line:#d3ded8;--acc:#0b7a4b;--on:#fff;--bad:#b3362b;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1713;--card:#17231d;--fg:#e6efea;--mut:#98aba1;--line:#2a3a32;--acc:#43c488;--on:#08130e;--bad:#ff8a7a;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Inter",system-ui,-apple-system,sans-serif}
 main{max-width:680px;margin:auto;padding:18px 16px 48px}
 h1{font-size:26px;margin:0}h2{font-size:19px;margin:24px 0 8px}h3{font-size:15px;margin:14px 0 2px;color:var(--acc)}
 .mut{color:var(--mut);font-size:14px}.big{font-size:42px;font-weight:700}
@@ -40,6 +40,8 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 .cal-cell.other{opacity:.45;background:var(--bg);cursor:default}
 .cal-num{align-self:center;font-size:12px;font-weight:600;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;margin-bottom:2px}
 .cal-cell.today .cal-num{background:#1a73e8;color:#fff;font-weight:700}
+.cal-cell.past{position:relative;opacity:.85}
+.cal-cell.past::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:900;color:rgba(255,20,20,.85);text-shadow:0 0 4px rgba(255,0,0,.35);pointer-events:none;z-index:2}
 .ev-pill{display:block;font-size:11px;line-height:1.25;font-weight:600;padding:2px 5px;border-radius:4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--acc)}
 .ev-more{font-size:10px;color:var(--mut);font-weight:600;padding:0 3px}
 @media(max-width:480px){.cal-cell{min-height:68px;padding:3px 2px}.ev-pill{font-size:10px;padding:1px 3px}}
@@ -90,6 +92,7 @@ textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{pa
 <div id="toast" class="toast" hidden></div>
 </main>
 <script>
+// Settori e costanti principali del percorso 2026-2027
 const DEP={S:'Scuola e TOLC',I:'Inglese B2',A:'AI',F:'Finanza',L:'Lettura',C:'Corpo e sport',V:'Autonomia e patente'};
 const Z='Zero telefono primi 15 min al risveglio';
 const AIW=['Formula 7+3 per 5 giorni: 7 min di prova, 3 righe di appunti','Libreria prompt: salvare o migliorare 1 prompt','AI tutor: 1 interrogazione simulata (scuola, B2 o TOLC)',"Controllare 1 risposta dell'AI su libro o fonte affidabile"];
@@ -112,6 +115,7 @@ const XMAS=[
  '06/01 · Storia e Filosofia: ripetere ad alta voce (45 min) + ripasso veloce di Biologia'
 ];
 
+// Piano mensile da Dicembre 2026 a Settembre 2027
 const M=[
 {k:'2026-12',n:'Dicembre 2026',s:'3 fasi: scuola, vacanze, sbarra (4 sedute) e corsa (2 sedute)',
  d:[[Z,7,21],["3 serie piegamenti + 2x45'' plank",7,21],['Allenamento calcio (o 20 min tecnica)',7,21],['90-120 min studio (media ≥ 8)',7,21],['1 episodio di educazione finanziaria',7,21],['Podcast 10 min B2 (scheda lampo)',7,21],['20 min lettura romanzi (+ Doc Google)',7,21],['Niente bibite gassate',7,21],
@@ -364,7 +368,8 @@ function agenda(){
  for(let i=0;i<firstDow;i++)grid.append(el('div',{className:'cal-cell other'}));
  for(let g=1;g<=last;g++){
    const k=m.k+'-'+pad(g);
-   const cell=el('button',{type:'button',className:'cal-cell'+(k===todayIso?' today':'')+(g===calDay?' sel':'')});
+   const isPast=k<todayIso;
+   const cell=el('button',{type:'button',className:'cal-cell'+(k===todayIso?' today':'')+(isPast?' past':'')+(g===calDay?' sel':'')});
    cell.append(el('div',{className:'cal-num'},String(g)));
    const dayEvs=S.events[k]||[];
    dayEvs.slice(0,2).forEach(ev=>cell.append(el('span',{className:'ev-pill',textContent:(ev.time?ev.time+' ':'')+ev.title})));
@@ -462,7 +467,11 @@ function scuola(){
  const m=M[scuolaMonthIdx];
  const sel=field('select','Mese Scuola',{className:'wide'},M.map((x,i)=>[i,x.n]));
  sel.value=scuolaMonthIdx;sel.onchange=()=>{scuolaMonthIdx=+sel.value;render()};
- const ver=S.sc.filter(x=>x.k==='v'),vot=S.sc.filter(x=>x.k==='g'),comp=S.sc.filter(x=>x.k==='c'),pr=S.sc.filter(x=>x.k==='p');
+ const inMonth=x=>!x.d||x.d.slice(0,7)===m.k;
+ const ver=S.sc.filter(x=>x.k==='v'&&inMonth(x));
+ const vot=S.sc.filter(x=>x.k==='g'&&inMonth(x));
+ const comp=S.sc.filter(x=>x.k==='c'&&inMonth(x));
+ const pr=S.sc.filter(x=>x.k==='p');
  const f=el('form',{className:'full'});
  const tipo=field('select','Tipo',{},[['v','Verifica'],['g','Voto'],['c','Compito'],['p','Prompt AI']]);
  const dt=field('input','Data',{type:'date',value:m.k+'-01'});
@@ -492,10 +501,10 @@ function finanza(){
  const c=field('select','Categoria',{},[['Entrate','Entrate'],['Svago','Svago'],['Regalo','Regalo'],['Obiettivi','Obiettivi']]);
  const i=field('input','Importo',{type:'number',step:'0.01',placeholder:'Importo (€)'});
  const p=field('select','Metodo',{className:'full'},[['Carta','Carta'],['Contanti','Contanti']]);
- f.append(d,c,n,i,p,el('button',{type:'submit',className:'go full'},'Aggiungi movimento'));
+ f.append(d,c,n,i,p,el('button',{type:'submit',className:'go full'},'Aggiungi pagamento / movimento'));
  f.onsubmit=e=>{e.preventDefault();const val=num(i.value);if(!n.value.trim()||Number.isNaN(val)||val<=0)return;S.tx.unshift({d:d.value,n:n.value.trim(),c:c.value,i:val,p:p.value});save();render()};
  const list=box(...S.tx.map(x=>row(itd(x.d),x.n+' ('+x.c+' · '+x.p+')',el('strong',{className:x.c==='Entrate'?'':'neg'},(x.c==='Entrate'?'+':'-')+eur(x.i)),del(S.tx,x))));
- return el('div',{},h2('Saldo'),summary,h2('Le 3 buste'),bBox,h3('Nuovo movimento'),box(f),h2('Movimenti'),list);
+ return el('div',{},h2('Saldo'),summary,h2('Le 3 buste'),bBox,h3('Nuovo pagamento / movimento'),box(f),h2('Movimenti'),list);
 }
 
 function render(){
