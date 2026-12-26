@@ -433,16 +433,18 @@ function abitudini(){
    editBtn.onclick=()=>{
      wrap.innerHTML='';
      const tInp=field('input','Testo obiettivo',{value:x.t,className:'full'});
+     const onlyThis=el('input',{type:'checkbox',checked:x.a===x.b});
+     const onlyLbl=el('label',{style:'display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fg);width:100%'},onlyThis,`Solo per questo giorno (${day}/${pad(mm)})`);
      const saveBtn=el('button',{type:'button',className:'go edit-btn',textContent:'Salva'});
      const cancelBtn=el('button',{type:'button',className:'edit-btn',textContent:'Annulla'});
      saveBtn.onclick=()=>{
        const nt=tInp.value.trim();if(!nt)return;
-       m.d[x.i]=nt;
+       m.d[x.i]=onlyThis.checked?[nt,day,day]:nt;
        save();render();showToast('Obiettivo giornaliero aggiornato');
      };
      cancelBtn.onclick=()=>render();
      wrap.style.flexWrap='wrap';
-     wrap.append(tInp,saveBtn,cancelBtn);
+     wrap.append(tInp,onlyLbl,saveBtn,cancelBtn);
    };
    rmBtn.onclick=()=>{
      m.d.splice(x.i,1);
@@ -452,15 +454,17 @@ function abitudini(){
    return wrap;
  });
 
- // Form per aggiungere un nuovo obiettivo giornaliero al mese corrente
+ // Form per aggiungere un nuovo obiettivo giornaliero al mese corrente (o solo per questo giorno)
  const addDayForm=el('form',{className:'full'});
  const dTxt=field('input','Nuovo obiettivo giornaliero',{placeholder:'Es. 10 min shadowing inglese',className:'full'});
- addDayForm.append(dTxt,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
+ const dOnly=el('input',{type:'checkbox',checked:false});
+ const dOnlyLbl=el('label',{className:'full',style:'display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fg)'},dOnly,`Solo per questo giorno (${day}/${pad(mm)})`);
+ addDayForm.append(dTxt,dOnlyLbl,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
  addDayForm.onsubmit=e=>{
    e.preventDefault();
    const nt=dTxt.value.trim();if(!nt)return;
-   m.d.push(nt);
-   save();render();showToast('Obiettivo giornaliero aggiunto');
+   m.d.push(dOnly.checked?[nt,day,day]:nt);
+   save();render();showToast(dOnly.checked?`Aggiunto solo al ${day}/${pad(mm)}`:'Obiettivo giornaliero aggiunto');
  };
 
  const dBox=box(...(dRows.length?dRows:[mut('Nessun obiettivo giornaliero per questo giorno.')]),addDayForm);
