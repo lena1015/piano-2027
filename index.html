@@ -426,7 +426,7 @@ function abitudini(){
  const dRows=dItems.map(x=>{
    const wrap=el('div',{className:'row'});
    const cb=tick(m.k+'.d'+x.i+'.'+day);
-   const span=el('span',{},x.t+(x.a>1||x.b<last?` (${x.a}–${x.b})`:''));
+   const span=el('span',{},x.t);
    const editBtn=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
    const rmBtn=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo giornaliero'});
    editBtn.onclick=()=>{
