@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-rev" content="2026-12-25-full-preview">
+<meta name="app-rev" content="2026-12-25-editable-goals">
 <title>Percorso di crescita 2027</title>
 <style>
 :root{--bg:#eef3f0;--card:#fff;--fg:#14241d;--mut:#5b6d64;--line:#d3ded8;--acc:#0b7a4b;--on:#fff;--bad:#b3362b;color-scheme:light}
@@ -13,9 +13,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Inter",system
 main{max-width:680px;margin:auto;padding:18px 16px 48px}
 h1{font-size:26px;margin:0}h2{font-size:19px;margin:24px 0 8px}h3{font-size:15px;margin:14px 0 2px;color:var(--acc)}
 .mut{color:var(--mut);font-size:14px}.big{font-size:42px;font-weight:700}
-nav,.modes{display:flex;gap:6px;margin:12px 0}
+nav,.modes{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
 nav{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:10}
-nav button,.modes button{flex:1;padding:10px 2px;font-size:14px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;font-weight:500;box-shadow:none}
+nav button,.modes button{flex:1 1 110px;padding:10px 6px;font-size:14px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;font-weight:500;box-shadow:none}
 button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
 button{cursor:pointer}
 .days button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;font-weight:500;box-shadow:none}
@@ -79,6 +79,7 @@ textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{pa
 .chip{padding:6px 10px;font-size:12px;border-radius:999px}
 .row-actions{display:flex;gap:4px;flex-shrink:0}
 .edit-btn{padding:4px 8px;font-size:12px}
+.drive-link{color:var(--acc);font-weight:700;word-break:break-all}
 </style>
 </head>
 <body>
@@ -94,7 +95,6 @@ textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{pa
 <div id="toast" class="toast" hidden></div>
 </main>
 <script>
-// Settori e costanti principali del percorso 2026-2027
 const DEP={S:'Scuola e TOLC',I:'Inglese B2',A:'AI',F:'Finanza',L:'Lettura',C:'Corpo e sport',V:'Autonomia e patente'};
 const Z='Zero telefono primi 15 min al risveglio';
 const AIW=['Formula 7+3 per 5 giorni: 7 min di prova, 3 righe di appunti','Libreria prompt: salvare o migliorare 1 prompt','AI tutor: 1 interrogazione simulata (scuola, B2 o TOLC)',"Controllare 1 risposta dell'AI su libro o fonte affidabile"];
@@ -117,7 +117,6 @@ const XMAS=[
  '06/01 · Storia e Filosofia: ripetere ad alta voce (45 min) + ripasso veloce di Biologia'
 ];
 
-// Piano mensile da Dicembre 2026 a Settembre 2027
 const M=[
 {k:'2026-12',n:'Dicembre 2026',s:'3 fasi: scuola, vacanze, sbarra (4 sedute) e corsa (2 sedute)',
  d:[[Z,7,21],["3 serie piegamenti + 2x45'' plank",7,21],['Allenamento calcio (o 20 min tecnica)',7,21],['90-120 min studio (media ≥ 8)',7,21],['1 episodio di educazione finanziaria',7,21],['Podcast 10 min B2 (scheda lampo)',7,21],['20 min lettura romanzi (+ Doc Google)',7,21],['Niente bibite gassate',7,21],
@@ -176,6 +175,13 @@ CONTESTO: frequento la 4ª superiore, punto alla media 8. Il mio materiale: [INC
 FORMATO: 1) Fammi 3 domande per vedere cosa so già. 2) Spiega solo i punti che sbaglio, con un esempio. 3) Interrogami con 5 domande, una alla volta, aspettando la mia risposta. 4) Se sbaglio dammi prima un indizio, non la soluzione. 5) Chiudi con voto da 1 a 10, 2 lacune e cosa ripassare domani.
 Usa solo il mio materiale; se aggiungi altro, dillo chiaramente.`;
 
+const DEFAULT_DOCS=[
+  {path:'tutto/premi_voti_2026_2027_spese.xlsx',size:89544,note:'Foglio premi, voti e spese'},
+  {path:'tutto/Manuale Patente/Capitolo 1 - Manuale Patente.docx',size:2568557,note:'Manuale Patente B · Cap. 1'},
+  {path:'tutto/Manuale Patente/Capitolo 2 - Manuale Patente.docx',size:1543618,note:'Manuale Patente B · Cap. 2'},
+  {path:'tutto/Codice Attuale App e Obiettivi.docx',size:601393,note:'Codice app e obiettivi'}
+];
+
 function seed(){
  const t={},on=(i,a)=>a.forEach(x=>t['2026-12.d'+i+'.'+x]=true),all=[...Array(15)].map((_,i)=>i+7);
  on(0,all);on(1,all);on(2,[7,9,10,12,14,15,16,17,19,21]);on(3,[7,8,10,14,15,17,20]);on(4,[7,11,15,16,18,19,21]);on(5,[11,12,15,16,18,19,21]);on(6,[7,11,12,13,14,15,16,17,18,19,20,21]);on(7,all);on(9,[22]);
@@ -189,7 +195,18 @@ function seed(){
  {k:'c',m:'Matematica',t:'Ripassare le proprietà delle potenze',d:'2027-01-06'},
  {k:'c',m:'Fisica',t:'Ripassare i vettori e studiare gli argomenti nuovi',d:'2027-01-06'},
  {k:'p',m:'Tutor di studio',t:PROMPT,d:''}];
- return {start:1480,tx,sc,t,week:{},events:{'2026-12-26':[{id:'e1',time:'10:00',title:'Chimica + Biologia'}],'2027-01-07':[{id:'e2',time:'08:00',title:'Verifica Storia'}]},deadlines:[{d:'2027-01-06',t:'Consegna esercizi Chimica/Matematica/Fisica'}],customM:null,allowance:{}};
+ return {
+   start:1480,tx,sc,t,week:{},
+   events:{'2026-12-26':[{id:'e1',time:'10:00',title:'Chimica + Biologia'}],'2027-01-07':[{id:'e2',time:'08:00',title:'Verifica Storia'}]},
+   deadlines:[{d:'2027-01-06',t:'Consegna esercizi Chimica/Matematica/Fisica'}],
+   customM:null,allowance:{},
+   studyPlan:{},
+   archive:{
+     zipName:'tutto-20261227T140322Z-1-001.zip',
+     driveUrl:'',
+     docs:DEFAULT_DOCS.map(x=>({...x}))
+   }
+ };
 }
 
 const KEY='percorso2027';
@@ -205,6 +222,9 @@ try{
     if(!S.events||typeof S.events!=='object')S.events={};
     if(!Array.isArray(S.deadlines))S.deadlines=[];
     if(!S.allowance||typeof S.allowance!=='object')S.allowance={};
+    if(!S.studyPlan||typeof S.studyPlan!=='object')S.studyPlan={};
+    if(!S.archive||typeof S.archive!=='object')S.archive={zipName:'tutto-20261227T140322Z-1-001.zip',driveUrl:'',docs:DEFAULT_DOCS.map(x=>({...x}))};
+    if(!Array.isArray(S.archive.docs))S.archive.docs=DEFAULT_DOCS.map(x=>({...x}));
     if(typeof S.start!=='number'||Number.isNaN(S.start))S.start=1480;
     if(Array.isArray(S.customM)&&S.customM.length===M.length){
       for(let i=0;i<M.length;i++){M[i].d=S.customM[i].d;M[i].w=S.customM[i].w;M[i].m=S.customM[i].m;}
@@ -222,6 +242,7 @@ function el(tag,p,...c){const e=document.createElement(tag);Object.assign(e,p||{
 const pad=n=>String(n).padStart(2,'0'),isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'}),num=s=>parseFloat(String(s).replace(',','.'));
 const itd=d=>d?d.split('-').reverse().join('/'):'Senza data';
+const fmtBytes=b=>b>=1e6?(b/1e6).toFixed(2)+' MB':b>=1e3?Math.round(b/1e3)+' KB':b+' B';
 
 let tab='Davide';
 const initNow=new Date(),initIso=isoOf(initNow);
@@ -232,6 +253,7 @@ let calMonthIdx=Math.max(0,M.findIndex(m=>m.k===initIso.slice(0,7)));
 let calDay=initIso.slice(0,7)===M[calMonthIdx].k?initNow.getDate():1;
 let histFilter='all';
 let daysScrollPos=0;
+
 function showToast(msg){
   const t=$('toast');if(!t)return;t.textContent=msg;t.hidden=false;
   clearTimeout(window._tt);window._tt=setTimeout(()=>{t.hidden=true;},2200);
@@ -344,28 +366,16 @@ function davide(){
  const badgesEl=el('div',{className:'badges-grid'});
  badgesEl.style.setProperty('--rarity-col',rar.col);
  badges.forEach(b=>badgesEl.append(el('div',{className:'badge-item '+(b.ok?'unlocked':'locked')},el('div',{className:'badge-ico'},b.ico),el('div',{className:'badge-name'},b.name),el('div',{className:'badge-sub'},b.sub))));
-
- // Galleria storica mensile con filtro rarità e salto diretto al mese
- const histCard=box();
- const chipRow=el('div',{className:'chip-row'});
- [['all','Tutti'],['5','Leggendario'],['4','Epico'],['3','Raro'],['2','Non Comune'],['1','Comune']].forEach(([val,lbl])=>{
-   const b=el('button',{type:'button',className:'chip','aria-pressed':histFilter===val?'true':'false',textContent:lbl});
-   b.onclick=()=>{histFilter=val;render()};
-   chipRow.append(b);
+ const histRows=allStats.map((x,idx)=>{
+   const r=getRarity(x.pct);
+   const btn=el('button',{type:'button',className:'edit-btn',textContent:'Apri'});
+   btn.onclick=()=>{mi=idx;day=M[idx].k===isoOf(new Date()).slice(0,7)?new Date().getDate():1;render()};
+   return el('div',{className:'hist-row'},
+     el('div',{},el('div',{style:'font-weight:700'},x.m.n),el('div',{className:'mut'},`${x.done}/${x.tot} obiettivi · ${x.pct}%`)),
+     el('div',{className:'row-actions'},el('span',{className:'hist-pill',style:`background:${r.col}`},`Lv.${r.lvl} ${r.name}`),btn)
+   );
  });
- histCard.append(chipRow);
- allStats.forEach((s,idx)=>{
-   const r=getRarity(s.pct);
-   if(histFilter!=='all'&&String(r.lvl)!==histFilter)return;
-   const goBtn=el('button',{type:'button',className:'edit-btn',textContent:idx===mi?'Attivo':'Apri'});
-   goBtn.onclick=()=>{mi=idx;day=s.m.k===isoOf(new Date()).slice(0,7)?new Date().getDate():(idx===0?7:1);render()};
-   const pill=el('span',{className:'hist-pill',style:'background:'+r.col},`LV.${r.lvl} · ${s.pct}%`);
-   const left=el('div',{},el('div',{style:'font-weight:700'},s.m.n),el('div',{className:'mut'},`${s.done}/${s.tot} completati · ${s.perfectDays} gg perfetti`));
-   const right=el('div',{className:'row-actions'},pill,goBtn);
-   histCard.append(el('div',{className:'hist-row'},left,right));
- });
-
- return el('div',{},h2(st.m.n),sel,hero,h2('Badge del mese'),badgesEl,h2('Galleria storica'),histCard);
+ return el('div',{},h2(st.m.n),sel,hero,h2('Badge del mese'),badgesEl,h2('Storico mesi'),box(...histRows));
 }
 
 function agenda(){
@@ -383,247 +393,165 @@ function agenda(){
  for(let i=0;i<firstDow;i++)grid.append(el('div',{className:'cal-cell other'}));
  for(let g=1;g<=last;g++){
    const k=m.k+'-'+pad(g);
-   const isPast=k<todayIso;
-   const cell=el('button',{type:'button',className:'cal-cell'+(k===todayIso?' today':'')+(isPast?' past':'')+(g===calDay?' sel':'')});
-   cell.append(el('div',{className:'cal-num'},String(g)));
    const evs=S.events[k]||[];
-   evs.slice(0,2).forEach(ev=>cell.append(el('span',{className:'ev-pill'},(ev.time?ev.time+' ':'')+ev.title)));
-   if(evs.length>2)cell.append(el('span',{className:'ev-more'},'+'+(evs.length-2)+' altri'));
+   const isPast=k<todayIso;
+   const cell=el('button',{type:'button',className:'cal-cell'+(k===todayIso?' today':'')+(g===calDay?' sel':'')+(isPast?' past':'')});
+   cell.append(el('div',{className:'cal-num'},String(g)));
+   evs.slice(0,2).forEach(ev=>cell.append(el('span',{className:'ev-pill',textContent:(ev.time?ev.time+' ':'')+ev.title})));
+   if(evs.length>2)cell.append(el('span',{className:'ev-more',textContent:'+'+(evs.length-2)+' altri'}));
    cell.onclick=()=>{calDay=g;render()};
    grid.append(cell);
  }
  calWrap.append(grid);
- const evKey=m.k+'-'+pad(calDay),evs=S.events[evKey]||[];
+ const curKey=m.k+'-'+pad(calDay);
+ const evs=S.events[curKey]||[];
  const evForm=el('form',{className:'full'});
- const evT=field('input','Ora evento',{type:'time',value:'15:00'});
+ const evTime=field('input','Ora evento',{type:'time',value:'15:00'});
  const evTitle=field('input','Titolo evento',{placeholder:'Nuovo evento del giorno'});
- evForm.append(evT,evTitle,el('button',{type:'submit',className:'go full'},'Aggiungi evento'));
- evForm.onsubmit=e=>{e.preventDefault();if(!evTitle.value.trim())return;S.events[evKey]=evs.concat({id:Date.now(),time:evT.value,title:evTitle.value.trim()});save();render()};
+ evForm.append(evTime,evTitle,el('button',{type:'submit',className:'go full'},'Aggiungi evento'));
+ evForm.onsubmit=e=>{e.preventDefault();if(!evTitle.value.trim())return;S.events[curKey]=evs.concat({id:Date.now(),time:evTime.value,title:evTitle.value.trim()});save();render()};
  const evBox=box(...(evs.length?evs.map(ev=>row(ev.time,ev.title,del(evs,ev))):[mut('Nessun evento per il '+calDay+'/'+pad(mm)+'.')]),evForm);
- const dlRows=S.deadlines.sort((a,b)=>a.d.localeCompare(b.d)).map(x=>row(itd(x.d),x.t,del(S.deadlines,x)));
+ const dlRows=S.deadlines.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>row(itd(x.d),x.t,del(S.deadlines,x)));
  const dlForm=el('form',{className:'full'});
- const dlDate=field('input','Data scadenza',{type:'date',value:evKey});
+ const dlDate=field('input','Data scadenza',{type:'date',value:curKey});
  const dlText=field('input','Titolo scadenza',{placeholder:'Es. Consegna relazione o verifica'});
  dlForm.append(dlDate,dlText,el('button',{type:'submit',className:'go full'},'Aggiungi scadenza'));
  dlForm.onsubmit=e=>{e.preventDefault();if(!dlDate.value||!dlText.value.trim())return;S.deadlines.push({d:dlDate.value,t:dlText.value.trim()});save();render()};
- const dlBox=box(dlRows.length?el('div',{},...dlRows):mut('Nessuna scadenza inserita.'),dlForm);
- return el('div',{},h2(m.n),sel,calWrap,h2('Eventi del giorno'),evBox,h2('Scadenze'),dlBox);
+ const chips=el('div',{className:'chip-row'});
+ [['all','Tutti'],['v','Verifiche'],['c','Compiti'],['g','Voti']].forEach(([k,lbl])=>{
+   const b=el('button',{type:'button',className:'chip',textContent:lbl,'aria-pressed':histFilter===k?'true':'false'});
+   b.onclick=()=>{histFilter=k;render()};
+   chips.append(b);
+ });
+ const histSc=S.sc.filter(x=>histFilter==='all'?x.k!=='p':x.k===histFilter).map(x=>row(itd(x.d),`[${x.m}] ${x.t}`));
+ return el('div',{},h2(m.n),sel,calWrap,h2('Eventi del '+calDay+'/'+pad(mm)),evBox,h2('Scadenze'),box(...(dlRows.length?dlRows:[mut('Nessuna scadenza inserita.')]),dlForm),h2('Storico Scuola'),chips,box(...(histSc.length?histSc:[mut('Nessun elemento nello storico.')])));
 }
 
 function abitudini(){
  const m=M[mi],st=calcMonthStats(mi),[y,mm]=m.k.split('-').map(Number),last=new Date(y,mm,0).getDate(),first=mi===0?7:1;
+ if(day<first||day>last)day=first;
  const sel=field('select','Mese Abitudini',{className:'wide'},M.map((x,i)=>[i,x.n]));
- sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=M[mi].k===isoOf(new Date()).slice(0,7)?new Date().getDate():1;daysScrollPos=0;render()};
+ sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=mi===0?7:1;daysScrollPos=0;render()};
  const strip=el('div',{className:'days'});
- strip.onscroll=()=>{daysScrollPos=strip.scrollLeft};
  for(let g=first;g<=last;g++){
    const b=el('button',{type:'button',className:g===day?'sel':'','aria-pressed':g===day?'true':'false',textContent:String(g)});
    b.onclick=()=>{daysScrollPos=strip.scrollLeft;day=g;render()};
    strip.append(b);
  }
-
- // Obiettivi giornalieri: spunta, modifica testo ed eliminazione
- const dItems=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b);
- const dRows=dItems.map(x=>{
-   const wrap=el('div',{className:'row'});
-   const cb=tick(m.k+'.d'+x.i+'.'+day);
-   const span=el('span',{},x.t);
-   const editBtn=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
-   const rmBtn=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo giornaliero'});
-   editBtn.onclick=()=>{
-     wrap.innerHTML='';
-     const tInp=field('input','Testo obiettivo',{value:x.t,className:'full'});
-     const onlyThis=el('input',{type:'checkbox',checked:x.a===x.b});
-     const onlyLbl=el('label',{style:'display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fg);width:100%'},onlyThis,`Solo per questo giorno (${day}/${pad(mm)})`);
-     const saveBtn=el('button',{type:'button',className:'go edit-btn',textContent:'Salva'});
-     const cancelBtn=el('button',{type:'button',className:'edit-btn',textContent:'Annulla'});
-     saveBtn.onclick=()=>{
-       const nt=tInp.value.trim();if(!nt)return;
-       m.d[x.i]=onlyThis.checked?[nt,day,day]:nt;
-       save();render();showToast('Obiettivo giornaliero aggiornato');
-     };
-     cancelBtn.onclick=()=>render();
-     wrap.style.flexWrap='wrap';
-     wrap.append(tInp,onlyLbl,saveBtn,cancelBtn);
-   };
-   rmBtn.onclick=()=>{
-     m.d.splice(x.i,1);
-     save();render();showToast('Obiettivo giornaliero eliminato');
-   };
-   wrap.append(cb,span,el('div',{className:'row-actions'},editBtn,rmBtn));
-   return wrap;
- });
-
- // Form per aggiungere un nuovo obiettivo giornaliero al mese corrente (o solo per questo giorno)
- const addDayForm=el('form',{className:'full'});
- const dTxt=field('input','Nuovo obiettivo giornaliero',{placeholder:'Es. 10 min shadowing inglese',className:'full'});
- const dOnly=el('input',{type:'checkbox',checked:false});
- const dOnlyLbl=el('label',{className:'full',style:'display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fg)'},dOnly,`Solo per questo giorno (${day}/${pad(mm)})`);
- addDayForm.append(dTxt,dOnlyLbl,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
- addDayForm.onsubmit=e=>{
-   e.preventDefault();
-   const nt=dTxt.value.trim();if(!nt)return;
-   m.d.push(dOnly.checked?[nt,day,day]:nt);
-   save();render();showToast(dOnly.checked?`Aggiunto solo al ${day}/${pad(mm)}`:'Obiettivo giornaliero aggiunto');
- };
-
- const dBox=box(...(dRows.length?dRows:[mut('Nessun obiettivo giornaliero per questo giorno.')]),addDayForm);
-
+ const dRows=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b).map(x=>el('label',{className:'row'},tick(m.k+'.d'+x.i+'.'+day),el('span',{},x.t)));
  const deps=Object.entries(DEP).map(([code,name])=>{
    const ds=st.depStats[code],defWks=mi===0&&code==='A'?[3,4]:[1,2,3,4];
    const wRows=m.w.map((x,i)=>[x[0],x[1],i,Array.isArray(x[2])&&x[2].length?x[2]:defWks]).filter(x=>x[0]===code).map(([_,txt,idx,wks])=>{
-     const wrap=el('div',{className:'row'});
-     const span=el('span',{},txt);
-     const wkBox=el('div',{className:'wk'},...wks.map(q=>el('label',{},tick(m.k+'.w'+idx+'.'+q),'S'+q)));
-     const editBtn=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
-     const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo settimanale'});
-     editBtn.onclick=()=>{
-       wrap.innerHTML='';
-       const tInp=field('input','Testo settimanale',{value:txt,className:'full'});
-       const checks=[1,2,3,4].map(q=>el('input',{type:'checkbox',checked:wks.includes(q)}));
-       const wkSel=el('div',{className:'full wk',style:'align-items:center;gap:10px'},...[1,2,3,4].map((q,i)=>el('label',{style:'display:flex;align-items:center;gap:4px;font-size:12px;color:var(--fg)'},checks[i],'S'+q)));
-       const saveBtn=el('button',{type:'button',className:'go edit-btn',textContent:'Salva'});
-       const cancelBtn=el('button',{type:'button',className:'edit-btn',textContent:'Annulla'});
-       saveBtn.onclick=()=>{
-         const nt=tInp.value.trim();if(!nt)return;
-         const nw=[1,2,3,4].filter((q,i)=>checks[i].checked);
-         if(!nw.length){showToast('Seleziona almeno una settimana');return;}
-         m.w[idx]=[code,nt,nw];
-         save();render();showToast('Obiettivo settimanale aggiornato');
-       };
-       cancelBtn.onclick=()=>render();
-       wrap.style.flexWrap='wrap';
-       wrap.append(tInp,wkSel,saveBtn,cancelBtn);
-     };
-     rm.onclick=()=>{m.w.splice(idx,1);save();render();showToast('Obiettivo settimanale eliminato')};
-     wrap.append(span,wkBox,el('div',{className:'row-actions'},editBtn,rm));
-     return wrap;
+     const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo'});
+     rm.onclick=()=>{m.w.splice(idx,1);save();render()};
+     return el('div',{className:'row'},el('span',{},txt),el('div',{className:'wk'},...wks.map(q=>el('label',{},tick(m.k+'.w'+idx+'.'+q),'S'+q))),rm);
    });
    const mRows=m.m.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code).map(([_,txt,idx])=>{
-     const wrap=el('div',{className:'row'});
-     const cb=tick(m.k+'.m'+idx);
-     const span=el('span',{},txt);
-     const editBtn=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
-     const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo mensile'});
-     editBtn.onclick=()=>{
-       wrap.innerHTML='';
-       const tInp=field('input','Testo mensile',{value:txt,className:'full'});
-       const saveBtn=el('button',{type:'button',className:'go edit-btn',textContent:'Salva'});
-       const cancelBtn=el('button',{type:'button',className:'edit-btn',textContent:'Annulla'});
-       saveBtn.onclick=()=>{
-         const nt=tInp.value.trim();if(!nt)return;
-         m.m[idx]=[code,nt];
-         save();render();showToast('Obiettivo mensile aggiornato');
-       };
-       cancelBtn.onclick=()=>render();
-       wrap.style.flexWrap='wrap';
-       wrap.append(tInp,saveBtn,cancelBtn);
-     };
-     rm.onclick=()=>{m.m.splice(idx,1);save();render();showToast('Obiettivo mensile eliminato')};
-     wrap.append(cb,span,el('div',{className:'row-actions'},editBtn,rm));
-     return wrap;
+     const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo'});
+     rm.onclick=()=>{m.m.splice(idx,1);save();render()};
+     return el('label',{className:'row'},tick(m.k+'.m'+idx),el('span',{},txt),rm);
    });
-
-   // Aggiunta rapida settimanale o mensile direttamente nel settore
-   const qForm=el('form',{className:'full',style:'padding:8px 0 4px'});
-   const qType=field('select','Tipo',{},[['w','Settimanale'],['m','Mensile']]);
-   const qTxt=field('input','Nuovo obiettivo',{placeholder:'Nuovo obiettivo per '+name});
-   const qWks=[1,2,3,4].map(q=>el('input',{type:'checkbox',checked:true}));
-   const qWkWrap=el('div',{className:'full wk',style:'align-items:center;gap:10px'},mut('Settimane:'),...[1,2,3,4].map((q,i)=>el('label',{style:'display:flex;align-items:center;gap:4px;font-size:12px;color:var(--fg)'},qWks[i],'S'+q)));
-   qType.onchange=()=>{qWkWrap.style.display=qType.value==='w'?'flex':'none'};
-   qForm.append(qType,qTxt,qWkWrap,el('button',{type:'submit',className:'go full'},'+ Aggiungi a '+name));
-   qForm.onsubmit=e=>{
-     e.preventDefault();const nt=qTxt.value.trim();if(!nt)return;
-     if(qType.value==='w'){
-       const nw=[1,2,3,4].filter((q,i)=>qWks[i].checked);
-       if(!nw.length){showToast('Seleziona almeno una settimana');return;}
-       m.w.push([code,nt,nw]);
-     }else{
-       m.m.push([code,nt]);
-     }
-     save();render();showToast('Obiettivo aggiunto a '+name);
-   };
-
    return el('div',{className:'dep-card'+(ds.pct===100?' done':'')},
      el('div',{className:'dep-head'},el('span',{className:'dep-title'},name),el('span',{className:'dep-meta'},ds.pct+'%')),
      bar(ds.pct),
      ...(wRows.length?[mut('Ogni settimana'),...wRows]:[]),
-     ...(mRows.length?[mut('Obiettivo del mese'),...mRows]:[]),
-     qForm
+     ...(mRows.length?[mut('Obiettivo del mese'),...mRows]:[])
    );
  });
- return el('div',{},h2(m.n),sel,strip,h2('Abitudini del '+day+'/'+pad(mm)),dBox,h2('Obiettivi settimanali e mensili per settore'),...deps);
+ const addObjForm=el('form',{className:'full'});
+ const oDep=field('select','Settore',{},Object.entries(DEP));
+ const oType=field('select','Tipo obiettivo',{},[['w','Settimanale (scegli settimane)'],['m','Mensile']]);
+ const oTxt=field('input','Testo obiettivo',{placeholder:'Nuovo obiettivo settimanale o mensile',className:'full'});
+ const wkChecks=[1,2,3,4].map(()=>el('input',{type:'checkbox',checked:true}));
+ const wkWrap=el('div',{className:'full wk',style:'align-items:center;gap:12px;padding:4px 0'},mut('Settimane:'),...[1,2,3,4].map((q,i)=>el('label',{style:'display:flex;align-items:center;gap:4px;font-size:13px;color:var(--fg)'},wkChecks[i],'S'+q)));
+ oType.onchange=()=>{wkWrap.style.display=oType.value==='w'?'flex':'none'};
+ addObjForm.append(oDep,oType,wkWrap,oTxt,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo al settore'));
+ addObjForm.onsubmit=e=>{
+   e.preventDefault();const txt=oTxt.value.trim();if(!txt)return;
+   if(oType.value==='w'){
+     const wks=[1,2,3,4].filter((_,i)=>wkChecks[i].checked);
+     if(!wks.length){showToast('Seleziona almeno una settimana');return;}
+     m.w.push([oDep.value,txt,wks]);
+   }else{
+     m.m.push([oDep.value,txt]);
+   }
+   save();render();
+ };
+ const out=el('div',{},h2(m.n),sel,strip,h2('Abitudini del '+day+'/'+pad(mm)),box(...dRows),h2('Obiettivi settimanali e mensili per settore'),...deps,h3('Aggiungi un nuovo obiettivo'),box(addObjForm));
+ requestAnimationFrame(()=>{const s=document.querySelector('.days');if(s)s.scrollLeft=daysScrollPos;});
+ return out;
 }
 
 function scuola(){
  const m=M[scuolaMonthIdx];
  const sel=field('select','Mese Scuola',{className:'wide'},M.map((x,i)=>[i,x.n]));
  sel.value=scuolaMonthIdx;sel.onchange=()=>{scuolaMonthIdx=+sel.value;render()};
+ const ver=S.sc.filter(x=>x.k==='v'),vot=S.sc.filter(x=>x.k==='g'),comp=S.sc.filter(x=>x.k==='c'),pr=S.sc.filter(x=>x.k==='p');
 
- // Filtra verifiche, voti e compiti solo per il mese selezionato (così ogni mese parte pulito)
- const matchMonth=x=>x.d&&x.d.slice(0,7)===m.k;
- const ver=S.sc.filter(x=>x.k==='v'&&matchMonth(x));
- const vot=S.sc.filter(x=>x.k==='g'&&matchMonth(x));
- const comp=S.sc.filter(x=>x.k==='c'&&matchMonth(x));
- const pr=S.sc.filter(x=>x.k==='p');
-
- // Calcolo media e numero voti del mese
- const grades=vot.map(x=>{
-   const match=String(x.t).match(/(\d+(?:[.,]\d+)?)/);
-   return match?parseFloat(match[1].replace(',','.')):NaN;
- }).filter(n=>!Number.isNaN(n));
- const avg=grades.length?(grades.reduce((a,b)=>a+b,0)/grades.length).toFixed(2):'—';
-
- // Paghetta del papà: valore salvato per il mese oppure somma movimenti "papà" in Finanza per quel mese
- const dadTxSum=S.tx
-   .filter(x=>x.c==='Entrate'&&x.d&&x.d.slice(0,7)===m.k&&/pap[àa]|padre/i.test(x.n))
-   .reduce((a,x)=>a+x.i,0);
- const savedDad=S.allowance&&typeof S.allowance[m.k]==='number'?S.allowance[m.k]:null;
- const dadVal=savedDad!==null?savedDad:dadTxSum;
-
- const statsBox=box(
-   el('div',{className:'row'},el('strong',{},'Media totale voti'),el('span',{style:'text-align:right;font-weight:700'},avg)),
-   el('div',{className:'row'},el('strong',{},'Numero di voti'),el('span',{style:'text-align:right;font-weight:700'},String(grades.length))),
-   el('div',{className:'row'},el('strong',{},'Paghetta papà ('+m.k+')'),el('span',{style:'text-align:right;font-weight:700;color:var(--acc)'},eur(dadVal)))
- );
-
- const dadForm=el('form',{className:'full',style:'padding:8px 0 4px'});
- const dadInp=field('input','Paghetta papà',{type:'number',step:'0.01',placeholder:'Imposta paghetta mese (€)',value:savedDad!==null?savedDad:''});
- const dadSave=el('button',{type:'submit',className:'go'},'Salva paghetta');
- const dadReset=el('button',{type:'button',className:'edit-btn',textContent:'Usa Finanza'});
- dadForm.append(dadInp,dadSave,dadReset);
- dadForm.onsubmit=e=>{
+ // Piano di studio del mese (separato per mese m.k, così si resetta cambiando mese)
+ if(!S.studyPlan||typeof S.studyPlan!=='object')S.studyPlan={};
+ const spList=Array.isArray(S.studyPlan[m.k])?S.studyPlan[m.k]:[];
+ const spRows=spList.slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')).map(item=>{
+   const cb=tick('sp.'+m.k+'.'+item.id);
+   const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina voce piano'});
+   rm.onclick=()=>{
+     const idx=S.studyPlan[m.k].indexOf(item);
+     if(idx>-1)S.studyPlan[m.k].splice(idx,1);
+     delete S.t['sp.'+m.k+'.'+item.id];
+     save();render();
+   };
+   return el('label',{className:'row'},cb,el('small',{},itd(item.d)),el('span',{},item.t),rm);
+ });
+ const spForm=el('form',{className:'full'});
+ const spDt=field('input','Data piano studio',{type:'date',value:m.k+'-01'});
+ const spTxt=field('input','Attività studio',{placeholder:'Es. Storia: schema cap. 4 (45 min)'});
+ spForm.append(spDt,spTxt,el('button',{type:'submit',className:'go full'},'+ Aggiungi piano di '+m.n));
+ spForm.onsubmit=e=>{
    e.preventDefault();
-   const v=num(dadInp.value);
-   if(Number.isNaN(v)||v<0){showToast('Inserisci un importo valido');return;}
-   S.allowance[m.k]=v;save();render();showToast('Paghetta salvata per '+m.n);
+   if(!spTxt.value.trim())return;
+   if(!Array.isArray(S.studyPlan[m.k]))S.studyPlan[m.k]=[];
+   S.studyPlan[m.k].push({id:Date.now(),d:spDt.value||m.k+'-01',t:spTxt.value.trim()});
+   save();render();
  };
- dadReset.onclick=()=>{delete S.allowance[m.k];save();render();showToast('Ripristinata da Finanza');};
- statsBox.append(dadForm);
 
  const f=el('form',{className:'full'});
  const tipo=field('select','Tipo',{},[['v','Verifica'],['g','Voto'],['c','Compito'],['p','Prompt AI']]);
  const dt=field('input','Data',{type:'date',value:m.k+'-01'});
  const mat=field('input','Materia',{placeholder:'Materia (es. Matematica)'});
- const txt=field('input','Descrizione',{placeholder:'Descrizione o voto (es. 8.5 o 8,5)',className:'full'});
+ const txt=field('input','Descrizione',{placeholder:'Descrizione o voto',className:'full'});
  f.append(tipo,dt,mat,txt,el('button',{type:'submit',className:'go full'},'Aggiungi'));
- f.onsubmit=e=>{e.preventDefault();if(!mat.value.trim()||!txt.value.trim())return;S.sc.push({k:tipo.value,m:mat.value.trim(),t:txt.value.trim(),d:dt.value||m.k+'-01'});save();render()};
-
- const clearMonthBtn=el('button',{type:'button',className:'edit-btn',textContent:'Svuota mese ('+m.k+')'});
- clearMonthBtn.onclick=()=>{
-   S.sc=S.sc.filter(x=>!( (x.k==='v'||x.k==='g'||x.k==='c') && x.d && x.d.slice(0,7)===m.k ));
-   save();render();showToast('Verifiche, voti e compiti di '+m.n+' azzerati');
- };
-
+ f.onsubmit=e=>{e.preventDefault();if(!mat.value.trim()||!txt.value.trim())return;S.sc.push({k:tipo.value,m:mat.value.trim(),t:txt.value.trim(),d:dt.value});save();render()};
  const extra=m.k==='2026-12'?[h2('Programma studio — Vacanze di Natale (23/12 – 06/01)'),box(...XMAS.map((t,i)=>el('label',{className:'row'},tick('xmas.'+i),el('span',{},t))))]:[];
+ const arch=S.archive||{zipName:'tutto-20261227T140322Z-1-001.zip',driveUrl:'',docs:DEFAULT_DOCS.slice()};
+ const driveInp=field('input','Link cartella Google Drive',{type:'url',value:arch.driveUrl||'',placeholder:'https://drive.google.com/...',className:'full'});
+ const saveDrive=el('button',{type:'button',className:'go',textContent:'Salva link Drive'});
+ saveDrive.onclick=()=>{arch.driveUrl=driveInp.value.trim();save();showToast('Link Drive salvato');render()};
+ const docRows=(arch.docs||[]).map((d,idx)=>{
+   const rm=el('button',{type:'button',className:'del',textContent:'×'});
+   rm.onclick=()=>{arch.docs.splice(idx,1);save();render()};
+   return row(fmtBytes(d.size||0),(d.note?d.note+' — ':'')+d.path,rm);
+ });
+ const docForm=el('form',{className:'full'});
+ const docPath=field('input','Percorso o nome file',{placeholder:'Nome o percorso documento'});
+ const docNote=field('input','Nota',{placeholder:'Nota (es. Capitolo 3)'});
+ docForm.append(docPath,docNote,el('button',{type:'submit',className:'go full'},'+ Aggiungi documento'));
+ docForm.onsubmit=e=>{e.preventDefault();if(!docPath.value.trim())return;arch.docs.push({path:docPath.value.trim(),size:0,note:docNote.value.trim()});save();render()};
+ const driveBox=box(
+   el('div',{className:'row',style:'flex-direction:column;align-items:stretch;gap:6px'},
+     el('div',{style:'font-weight:700'},'Archivio Conoscenza — '+arch.zipName),
+     arch.driveUrl?el('a',{href:arch.driveUrl,target:'_blank',rel:'noopener noreferrer',className:'drive-link',textContent:arch.driveUrl}):mut('Nessun link Google Drive salvato.'),
+     driveInp,saveDrive
+   ),
+   ...(docRows.length?docRows:[mut('Nessun documento indicizzato.')]),
+   docForm
+ );
  return el('div',{},h2('Scuola — '+m.n),sel,
-   el('div',{className:'row-actions',style:'margin-bottom:8px'},clearMonthBtn,mut('Voti, compiti e verifiche sono separati per mese.')),
-   statsBox,
-   h3('Verifiche del mese'),box(...(ver.length?ver.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessuna verifica per questo mese.')])),
-   h3('Voti del mese'),box(...(vot.length?vot.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun voto per questo mese.')])),
-   h3('Compiti e priorità del mese'),box(...(comp.length?comp.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun compito per questo mese.')])),
+   h3('Piano di studio del mese ('+m.n+')'),box(...(spRows.length?spRows:[mut('Nessun piano di studio per questo mese.')]),spForm),
+   h3('Verifiche'),box(...(ver.length?ver.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessuna verifica inserita.')])),
+   h3('Voti'),box(...(vot.length?vot.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun voto inserito.')])),
+   h3('Compiti e priorità'),box(...(comp.length?comp.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun compito inserito.')])),
    h3('Prompt Tutor AI'),box(...(pr.length?pr.map(x=>row(x.m,x.t,del(S.sc,x))):[mut('Nessun prompt inserito.')])),
-   h3('Aggiungi'),box(f),...extra);
+   h3('Aggiungi'),box(f),...extra,h2('Archivio Conoscenza'),driveBox);
 }
 
 function finanza(){
@@ -641,32 +569,32 @@ function finanza(){
  const p=field('select','Metodo',{className:'full'},[['Carta','Carta'],['Contanti','Contanti']]);
  f.append(d,c,n,i,p,el('button',{type:'submit',className:'go full'},'Aggiungi movimento'));
  f.onsubmit=e=>{e.preventDefault();const val=num(i.value);if(!n.value.trim()||Number.isNaN(val)||val<=0)return;S.tx.unshift({d:d.value,n:n.value.trim(),c:c.value,i:val,p:p.value});save();render()};
- const list=box(...S.tx.map(x=>row(itd(x.d),x.n+' ('+x.c+' · '+x.p+')',el('strong',{className:x.c==='Entrate'?'':'neg'},(x.c==='Entrate'?'+':'-')+eur(x.i)),del(S.tx,x))));
+ const list=box(...S.tx.map((x,idx)=>{
+   const ed=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
+   ed.onclick=()=>{
+     const nd=prompt('Data (AAAA-MM-GG)',x.d)||x.d;
+     const nn=prompt('Descrizione',x.n)||x.n;
+     const ni=num(prompt('Importo (€)',String(x.i))||x.i);
+     if(nn.trim()&&!Number.isNaN(ni)&&ni>0){S.tx[idx]={...x,d:nd,n:nn.trim(),i:ni};save();render();}
+   };
+   return row(itd(x.d),x.n+' ('+x.c+' · '+x.p+')',el('strong',{className:x.c==='Entrate'?'':'neg'},(x.c==='Entrate'?'+':'-')+eur(x.i)),el('div',{className:'row-actions'},ed,del(S.tx,x)));
+ }));
  return el('div',{},h2('Saldo'),summary,h2('Le 3 buste'),bBox,h3('Nuovo movimento'),box(f),h2('Movimenti'),list);
 }
 
 function render(){
  try{
-  const nav=$('nav');if(!nav)return;
-  nav.innerHTML='';
+  const nav=$('nav');nav.innerHTML='';
   ['Davide','Agenda','Abitudini','Scuola','Finanza'].forEach(t=>{
     const b=el('button',{type:'button',className:t===tab?'sel':'','aria-pressed':t===tab?'true':'false',textContent:t});
     b.onclick=()=>{tab=t;render()};nav.append(b);
   });
-  const app=$('app');if(!app)return;
-  const curDays=app.querySelector('.days');
-  if(curDays)daysScrollPos=curDays.scrollLeft;
-  app.innerHTML='';
+  const app=$('app');app.innerHTML='';
   app.append(tab==='Davide'?davide():tab==='Agenda'?agenda():tab==='Abitudini'?abitudini():tab==='Scuola'?scuola():finanza());
-  if(tab==='Abitudini'){
-    const nextDays=app.querySelector('.days');
-    if(nextDays)nextDays.scrollLeft=daysScrollPos;
-  }
-  const errBox=$('errBox');if(errBox)errBox.hidden=true;
+  $('errBox').hidden=true;
  }catch(err){
   console.error(err);
-  const errBox=$('errBox');
-  if(errBox){errBox.hidden=false;errBox.textContent='Errore di rendering: '+(err&&err.message?err.message:err);}
+  const eb=$('errBox');eb.hidden=false;eb.textContent='Errore di rendering: '+err.message;
  }
 }
 
@@ -682,9 +610,22 @@ $('file').onchange=e=>{
   try{
    const raw=JSON.parse(r.result);
    if(!raw||typeof raw!=='object')throw new Error('JSON non valido');
-   S=Object.assign(seed(),raw);
+   const base=seed();
+   S={
+     start:typeof raw.start==='number'?raw.start:base.start,
+     tx:Array.isArray(raw.tx)?raw.tx:base.tx,
+     sc:Array.isArray(raw.sc)?raw.sc:base.sc,
+     t:raw.t&&typeof raw.t==='object'?raw.t:base.t,
+     week:raw.week&&typeof raw.week==='object'?raw.week:{},
+     events:raw.events&&typeof raw.events==='object'?raw.events:base.events,
+     deadlines:Array.isArray(raw.deadlines)?raw.deadlines:base.deadlines,
+     customM:Array.isArray(raw.customM)?raw.customM:null,
+     allowance:raw.allowance&&typeof raw.allowance==='object'?raw.allowance:{},
+     studyPlan:raw.studyPlan&&typeof raw.studyPlan==='object'?raw.studyPlan:{},
+     archive:raw.archive&&typeof raw.archive==='object'?Object.assign(base.archive,raw.archive):base.archive
+   };
    if(Array.isArray(S.customM)&&S.customM.length===M.length){
-    for(let i=0;i<M.length;i++){M[i].d=S.customM[i].d;M[i].w=S.customM[i].w;M[i].m=S.customM[i].m;}
+     for(let i=0;i<M.length;i++){M[i].d=S.customM[i].d;M[i].w=S.customM[i].w;M[i].m=S.customM[i].m;}
    }
    save();render();showToast('Dati importati');
   }catch(err){showToast('Errore importazione');console.error(err)}
