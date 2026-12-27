@@ -253,6 +253,7 @@ let calMonthIdx=Math.max(0,M.findIndex(m=>m.k===initIso.slice(0,7)));
 let calDay=initIso.slice(0,7)===M[calMonthIdx].k?initNow.getDate():1;
 let histFilter='all';
 let daysScrollPos=0;
+let editingDayIdx=null;
 
 function showToast(msg){
   const t=$('toast');if(!t)return;t.textContent=msg;t.hidden=false;
@@ -431,25 +432,37 @@ function abitudini(){
  const m=M[mi],st=calcMonthStats(mi),[y,mm]=m.k.split('-').map(Number),last=new Date(y,mm,0).getDate(),first=mi===0?7:1;
  if(day<first||day>last)day=first;
  const sel=field('select','Mese Abitudini',{className:'wide'},M.map((x,i)=>[i,x.n]));
- sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=mi===0?7:1;daysScrollPos=0;render()};
+ sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=mi===0?7:1;daysScrollPos=0;editingDayIdx=null;render()};
  const strip=el('div',{className:'days'});
  for(let g=first;g<=last;g++){
    const b=el('button',{type:'button',className:g===day?'sel':'','aria-pressed':g===day?'true':'false',textContent:String(g)});
-   b.onclick=()=>{daysScrollPos=strip.scrollLeft;day=g;render()};
+   b.onclick=()=>{daysScrollPos=strip.scrollLeft;day=g;editingDayIdx=null;render()};
    strip.append(b);
  }
  const dRows=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b).map(x=>{
+   if(editingDayIdx===x.i){
+     const ef=el('form',{className:'full',style:'padding:8px 0;border-bottom:1px solid var(--line)'});
+     const inp=field('input','Modifica testo obiettivo',{value:x.t,className:'full'});
+     const sc=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)]]);
+     sc.value=(x.a===day&&x.b===day)?'day':'month';
+     const saveB=el('button',{type:'submit',className:'go',textContent:'Salva'});
+     const cancelB=el('button',{type:'button',textContent:'Annulla'});
+     cancelB.onclick=()=>{editingDayIdx=null;render()};
+     ef.append(inp,sc,saveB,cancelB);
+     ef.onsubmit=e=>{
+       e.preventDefault();
+       const nt=inp.value.trim();if(!nt)return;
+       m.d[x.i]=sc.value==='day'?[nt,day,day]:nt;
+       editingDayIdx=null;save();render();
+     };
+     return ef;
+   }
    const ed=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
-   ed.onclick=()=>{
-     const nt=prompt('Testo obiettivo giornaliero',x.t);
-     if(nt===null||!nt.trim())return;
-     const onlyToday=confirm('OK = Solo per questo giorno ('+day+'/'+pad(mm)+')\nAnnulla = Per tutto il mese');
-     m.d[x.i]=onlyToday?[nt.trim(),day,day]:nt.trim();
-     save();render();
-   };
+   ed.onclick=()=>{editingDayIdx=x.i;render()};
    const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo giornaliero'});
    rm.onclick=()=>{
      m.d.splice(x.i,1);
+     if(editingDayIdx===x.i)editingDayIdx=null;
      save();render();
    };
    return el('div',{className:'row'},
