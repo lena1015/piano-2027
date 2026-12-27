@@ -438,7 +438,35 @@ function abitudini(){
    b.onclick=()=>{daysScrollPos=strip.scrollLeft;day=g;render()};
    strip.append(b);
  }
- const dRows=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b).map(x=>el('label',{className:'row'},tick(m.k+'.d'+x.i+'.'+day),el('span',{},x.t)));
+ const dRows=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b).map(x=>{
+   const ed=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
+   ed.onclick=()=>{
+     const nt=prompt('Testo obiettivo giornaliero',x.t);
+     if(nt===null||!nt.trim())return;
+     const onlyToday=confirm('OK = Solo per questo giorno ('+day+'/'+pad(mm)+')\nAnnulla = Per tutto il mese');
+     m.d[x.i]=onlyToday?[nt.trim(),day,day]:nt.trim();
+     save();render();
+   };
+   const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo giornaliero'});
+   rm.onclick=()=>{
+     m.d.splice(x.i,1);
+     save();render();
+   };
+   return el('div',{className:'row'},
+     el('label',{style:'display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer'},tick(m.k+'.d'+x.i+'.'+day),el('span',{},x.t)),
+     el('div',{className:'row-actions'},ed,rm)
+   );
+ });
+ const addDayForm=el('form',{className:'full'});
+ const dTxt=field('input','Nuovo obiettivo giornaliero',{placeholder:'Es. 15 min ripasso formula',className:'full'});
+ const dScope=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)]]);
+ addDayForm.append(dTxt,dScope,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
+ addDayForm.onsubmit=e=>{
+   e.preventDefault();
+   const txt=dTxt.value.trim();if(!txt)return;
+   m.d.push(dScope.value==='day'?[txt,day,day]:txt);
+   save();render();
+ };
  const deps=Object.entries(DEP).map(([code,name])=>{
    const ds=st.depStats[code],defWks=mi===0&&code==='A'?[3,4]:[1,2,3,4];
    const wRows=m.w.map((x,i)=>[x[0],x[1],i,Array.isArray(x[2])&&x[2].length?x[2]:defWks]).filter(x=>x[0]===code).map(([_,txt,idx,wks])=>{
@@ -477,7 +505,7 @@ function abitudini(){
    }
    save();render();
  };
- const out=el('div',{},h2(m.n),sel,strip,h2('Abitudini del '+day+'/'+pad(mm)),box(...dRows),h2('Obiettivi settimanali e mensili per settore'),...deps,h3('Aggiungi un nuovo obiettivo'),box(addObjForm));
+ const out=el('div',{},h2(m.n),sel,strip,h2('Abitudini del '+day+'/'+pad(mm)),box(...dRows,addDayForm),h2('Obiettivi settimanali e mensili per settore'),...deps,h3('Aggiungi un nuovo obiettivo'),box(addObjForm));
  requestAnimationFrame(()=>{const s=document.querySelector('.days');if(s)s.scrollLeft=daysScrollPos;});
  return out;
 }
