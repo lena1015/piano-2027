@@ -29,6 +29,11 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 .wk{display:flex;gap:5px;flex-wrap:wrap}.wk label{display:grid;justify-items:center;font-size:11px;color:var(--mut)}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--acc)}
 .days{display:flex;gap:5px;overflow-x:auto;padding:8px 0}.days button{flex:none;width:44px}
+.days button{flex:none;width:46px;padding:6px 2px;display:grid;justify-items:center;gap:1px;line-height:1.15}
+.days button small{font-size:10px;opacity:.82;font-weight:600}
+.wk-pick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.wk-pick label{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--fg);padding:4px 7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+.wk-pick input[type=checkbox]{width:15px;height:15px}
 .cal-wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
 .cal-hd{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:6px 2px;border-right:1px solid var(--line);text-transform:uppercase}
@@ -80,6 +85,11 @@ textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{pa
 .row-actions{display:flex;gap:4px;flex-shrink:0}
 .edit-btn{padding:4px 8px;font-size:12px}
 .drive-link{color:var(--acc);font-weight:700;word-break:break-all}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.kpi-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+.kpi-val{font-size:20px;font-weight:800;color:var(--acc)}
+.kpi-lbl{font-size:11px;color:var(--mut);font-weight:600;margin-top:2px}
+@media(max-width:480px){.kpi-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -200,6 +210,7 @@ function seed(){
    events:{'2026-12-26':[{id:'e1',time:'10:00',title:'Chimica + Biologia'}],'2027-01-07':[{id:'e2',time:'08:00',title:'Verifica Storia'}]},
    deadlines:[{d:'2027-01-06',t:'Consegna esercizi Chimica/Matematica/Fisica'}],
    customM:null,allowance:{},
+   dadAllowance:{},
    studyPlan:{},
    archive:{
      zipName:'tutto-20261227T140322Z-1-001.zip',
@@ -222,6 +233,7 @@ try{
     if(!S.events||typeof S.events!=='object')S.events={};
     if(!Array.isArray(S.deadlines))S.deadlines=[];
     if(!S.allowance||typeof S.allowance!=='object')S.allowance={};
+    if(!S.dadAllowance||typeof S.dadAllowance!=='object')S.dadAllowance={};
     if(!S.studyPlan||typeof S.studyPlan!=='object')S.studyPlan={};
     if(!S.archive||typeof S.archive!=='object')S.archive={zipName:'tutto-20261227T140322Z-1-001.zip',driveUrl:'',docs:DEFAULT_DOCS.map(x=>({...x}))};
     if(!Array.isArray(S.archive.docs))S.archive.docs=DEFAULT_DOCS.map(x=>({...x}));
@@ -240,6 +252,9 @@ function save(){
 const $=id=>document.getElementById(id);
 function el(tag,p,...c){const e=document.createElement(tag);Object.assign(e,p||{});e.append(...c);return e}
 const pad=n=>String(n).padStart(2,'0'),isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const WD=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+const WD_MON=[1,2,3,4,5,6,0];
+const dowOf=(y,mm,g)=>new Date(y,mm-1,g).getDay();
 const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'}),num=s=>parseFloat(String(s).replace(',','.'));
 const itd=d=>d?d.split('-').reverse().join('/'):'Senza data';
 const fmtBytes=b=>b>=1e6?(b/1e6).toFixed(2)+' MB':b>=1e3?Math.round(b/1e3)+' KB':b+' B';
@@ -257,23 +272,35 @@ let editingDayIdx=null;
 
 function showToast(msg){
   const t=$('toast');if(!t)return;t.textContent=msg;t.hidden=false;
-  clearTimeout(window._tt);window._tt=setTimeout(()=>{t.hidden=true;},2200);
+  clearTimeout(window._tt);window._tt=setTimeout(()=>{t.hidden=true},2200);
 }
 
 const box=(...c)=>el('div',{className:'box'},...c),h2=t=>el('h2',{},t),h3=t=>el('h3',{},t),mut=t=>el('div',{className:'mut'},t);
 const row=(a,b,...c)=>el('div',{className:'row'},...(a?[el('small',{},a)]:[]),el('span',{},b),...c);
 function tick(key){const c=el('input',{type:'checkbox',checked:!!S.t[key]});c.onchange=()=>{if(c.checked)S.t[key]=true;else delete S.t[key];save();render()};return c}
 function bar(p){const i=el('i');i.style.width=Math.max(0,Math.min(100,p))+'%';return el('div',{className:'bar'},i)}
-function del(list,x){const b=el('button',{type:'button',className:'del',textContent:'×'});b.setAttribute('aria-label','Elimina');b.onclick=()=>{list.splice(list.indexOf(x),1);save();render()};return b}
+function del(list,x){const b=el('button',{type:'button',className:'del',textContent:'×'});b.onclick=()=>{list.splice(list.indexOf(x),1);save();render()};return b}
 function field(tag,label,p,opts){const e=el(tag,p);e.setAttribute('aria-label',label);(opts||[]).forEach(([v,t])=>e.append(el('option',{value:v},t)));return e}
 
+function parseDayGoal(x,i){
+ if(Array.isArray(x)){
+   const [t,a,b,wd]=x;
+   return {i,t,a:typeof a==='number'?a:1,b:typeof b==='number'?b:31,wd:Array.isArray(wd)?wd:null};
+ }
+ return {i,t:x,a:1,b:31,wd:null};
+}
+function matchDayGoal(gObj,y,mm,g){
+ if(g<gObj.a||g>gObj.b)return false;
+ if(Array.isArray(gObj.wd)&&gObj.wd.length)return gObj.wd.includes(dowOf(y,mm,g));
+ return true;
+}
 function calcMonthStats(mIdx){
  const m=M[mIdx],[y,mm]=m.k.split('-').map(Number),last=new Date(y,mm,0).getDate(),first=mIdx===0?7:1;
  let dTot=0,dDone=0,perfectDays=0;
  for(let g=first;g<=last;g++){
-   const list=m.d.map((x,i)=>Array.isArray(x)?[i,...x]:[i,x,1,31]).filter(x=>g>=x[2]&&g<=x[3]);
+   const list=m.d.map((x,i)=>parseDayGoal(x,i)).filter(x=>matchDayGoal(x,y,mm,g));
    if(!list.length)continue;
-   const done=list.filter(x=>S.t[m.k+'.d'+x[0]+'.'+g]).length;
+   const done=list.filter(x=>S.t[m.k+'.d'+x.i+'.'+g]).length;
    dTot+=list.length;dDone+=done;
    if(done===list.length)perfectDays++;
  }
@@ -431,28 +458,49 @@ function agenda(){
 function abitudini(){
  const m=M[mi],st=calcMonthStats(mi),[y,mm]=m.k.split('-').map(Number),last=new Date(y,mm,0).getDate(),first=mi===0?7:1;
  if(day<first||day>last)day=first;
+ const curDow=dowOf(y,mm,day);
  const sel=field('select','Mese Abitudini',{className:'wide'},M.map((x,i)=>[i,x.n]));
  sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=mi===0?7:1;daysScrollPos=0;editingDayIdx=null;render()};
  const strip=el('div',{className:'days'});
  for(let g=first;g<=last;g++){
-   const b=el('button',{type:'button',className:g===day?'sel':'','aria-pressed':g===day?'true':'false',textContent:String(g)});
+   const wdName=WD[dowOf(y,mm,g)];
+   const b=el('button',{type:'button',className:g===day?'sel':'','aria-pressed':g===day?'true':'false'});
+   b.append(el('span',{},String(g)),el('small',{},wdName));
    b.onclick=()=>{daysScrollPos=strip.scrollLeft;day=g;editingDayIdx=null;render()};
    strip.append(b);
  }
- const dRows=m.d.map((x,i)=>Array.isArray(x)?{i,t:x[0],a:x[1],b:x[2]}:{i,t:x,a:1,b:31}).filter(x=>day>=x.a&&day<=x.b).map(x=>{
+ function makeWeekdayPicker(initialWds){
+   const wrap=el('div',{className:'full wk-pick'});
+   const cbs=WD_MON.map(d=>{
+     const cb=el('input',{type:'checkbox',checked:Array.isArray(initialWds)&&initialWds.includes(d)});
+     wrap.append(el('label',{},cb,WD[d]));
+     return {d,cb};
+   });
+   return {wrap,get:()=>cbs.filter(o=>o.cb.checked).map(o=>o.d)};
+ }
+ const dRows=m.d.map((x,i)=>parseDayGoal(x,i)).filter(x=>matchDayGoal(x,y,mm,day)).map(x=>{
    if(editingDayIdx===x.i){
      const ef=el('form',{className:'full',style:'padding:8px 0;border-bottom:1px solid var(--line)'});
      const inp=field('input','Modifica testo obiettivo',{value:x.t,className:'full'});
-     const sc=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)]]);
-     sc.value=(x.a===day&&x.b===day)?'day':'month';
+     const sc=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)],['weekdays','Giorni della settimana']]);
+     const picker=makeWeekdayPicker(x.wd||[curDow]);
+     const isWeekdays=Array.isArray(x.wd)&&x.wd.length>0;
+     sc.value=isWeekdays?'weekdays':(x.a===day&&x.b===day?'day':'month');
+     picker.wrap.style.display=sc.value==='weekdays'?'flex':'none';
+     sc.onchange=()=>{picker.wrap.style.display=sc.value==='weekdays'?'flex':'none'};
      const saveB=el('button',{type:'submit',className:'go',textContent:'Salva'});
      const cancelB=el('button',{type:'button',textContent:'Annulla'});
      cancelB.onclick=()=>{editingDayIdx=null;render()};
-     ef.append(inp,sc,saveB,cancelB);
+     ef.append(inp,sc,picker.wrap,saveB,cancelB);
      ef.onsubmit=e=>{
        e.preventDefault();
        const nt=inp.value.trim();if(!nt)return;
-       m.d[x.i]=sc.value==='day'?[nt,day,day]:nt;
+       if(sc.value==='day')m.d[x.i]=[nt,day,day];
+       else if(sc.value==='weekdays'){
+         const wds=picker.get();
+         if(!wds.length){showToast('Seleziona almeno un giorno della settimana');return;}
+         m.d[x.i]=[nt,1,31,wds];
+       }else m.d[x.i]=nt;
        editingDayIdx=null;save();render();
      };
      return ef;
@@ -465,19 +513,28 @@ function abitudini(){
      if(editingDayIdx===x.i)editingDayIdx=null;
      save();render();
    };
+   const tag=Array.isArray(x.wd)&&x.wd.length?' ('+x.wd.map(d=>WD[d]).join('/')+')':'';
    return el('div',{className:'row'},
-     el('label',{style:'display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer'},tick(m.k+'.d'+x.i+'.'+day),el('span',{},x.t)),
+     el('label',{style:'display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer'},tick(m.k+'.d'+x.i+'.'+day),el('span',{},x.t+tag)),
      el('div',{className:'row-actions'},ed,rm)
    );
  });
  const addDayForm=el('form',{className:'full'});
  const dTxt=field('input','Nuovo obiettivo giornaliero',{placeholder:'Es. 15 min ripasso formula',className:'full'});
- const dScope=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)]]);
- addDayForm.append(dTxt,dScope,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
+ const dScope=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)],['weekdays','Giorni della settimana']]);
+ const addPicker=makeWeekdayPicker([curDow]);
+ addPicker.wrap.style.display='none';
+ dScope.onchange=()=>{addPicker.wrap.style.display=dScope.value==='weekdays'?'flex':'none'};
+ addDayForm.append(dTxt,dScope,addPicker.wrap,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
  addDayForm.onsubmit=e=>{
    e.preventDefault();
    const txt=dTxt.value.trim();if(!txt)return;
-   m.d.push(dScope.value==='day'?[txt,day,day]:txt);
+   if(dScope.value==='day')m.d.push([txt,day,day]);
+   else if(dScope.value==='weekdays'){
+     const wds=addPicker.get();
+     if(!wds.length){showToast('Seleziona almeno un giorno della settimana');return;}
+     m.d.push([txt,1,31,wds]);
+   }else m.d.push(txt);
    save();render();
  };
  const deps=Object.entries(DEP).map(([code,name])=>{
@@ -518,7 +575,7 @@ function abitudini(){
    }
    save();render();
  };
- const out=el('div',{},h2(m.n),sel,strip,h2('Abitudini del '+day+'/'+pad(mm)),box(...dRows,addDayForm),h2('Obiettivi settimanali e mensili per settore'),...deps,h3('Aggiungi un nuovo obiettivo'),box(addObjForm));
+ const out=el('div',{},h2(m.n),sel,strip,h2('Abitudini del '+WD[curDow]+' '+day+'/'+pad(mm)),box(...dRows,addDayForm),h2('Obiettivi settimanali e mensili per settore'),...deps,h3('Aggiungi un nuovo obiettivo'),box(addObjForm));
  requestAnimationFrame(()=>{const s=document.querySelector('.days');if(s)s.scrollLeft=daysScrollPos;});
  return out;
 }
@@ -528,6 +585,57 @@ function scuola(){
  const sel=field('select','Mese Scuola',{className:'wide'},M.map((x,i)=>[i,x.n]));
  sel.value=scuolaMonthIdx;sel.onchange=()=>{scuolaMonthIdx=+sel.value;render()};
  const ver=S.sc.filter(x=>x.k==='v'),vot=S.sc.filter(x=>x.k==='g'),comp=S.sc.filter(x=>x.k==='c'),pr=S.sc.filter(x=>x.k==='p');
+
+ // Filtra i voti del mese corrente (si resettano cambiando mese)
+ const votMonth=vot.filter(x=>!x.d||x.d.startsWith(m.k));
+ const parseGrade=str=>{
+   const s=String(str||'').replace(',','.');
+   const frac=s.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+   let v=null;
+   if(frac){
+     const a=parseFloat(frac[1]),b=parseFloat(frac[2]);
+     if(b>0)v=(a/b)*10;
+   }else{
+     const n=s.match(/(\d+(?:\.\d+)?)/);
+     if(n)v=parseFloat(n[1]);
+   }
+   if(v===null||Number.isNaN(v))return null;
+   if(/\+\+/.test(s))v+=0.5;
+   else if(/\+/.test(s))v+=0.25;
+   else if(/--/.test(s))v-=0.5;
+   else if(/-/.test(s))v-=0.25;
+   return v;
+ };
+ const parsedGrades=votMonth.map(x=>parseGrade(x.t)).filter(v=>v!==null);
+ const gradeCount=parsedGrades.length;
+ const gradeAvg=gradeCount?(parsedGrades.reduce((a,b)=>a+b,0)/gradeCount).toFixed(2):'—';
+
+ // Paghetta del papà del mese (automatica da S.tx + eventuale override mensile salvato in S.dadAllowance[m.k])
+ if(!S.dadAllowance||typeof S.dadAllowance!=='object')S.dadAllowance={};
+ const txDadMonth=S.tx
+   .filter(x=>x.c==='Entrate'&&typeof x.d==='string'&&x.d.startsWith(m.k)&&/(pap[àa]|paghetta)/i.test(x.n||''))
+   .reduce((a,x)=>a+(Number(x.i)||0),0);
+ const hasOverride=Object.prototype.hasOwnProperty.call(S.dadAllowance,m.k)&&S.dadAllowance[m.k]!==null&&S.dadAllowance[m.k]!=='';
+ const dadTotal=hasOverride?Number(S.dadAllowance[m.k])||0:txDadMonth;
+
+ const kpiGrid=el('div',{className:'kpi-grid'},
+   el('div',{className:'kpi-card'},el('div',{className:'kpi-val'},String(gradeAvg)),el('div',{className:'kpi-lbl'},'Media voti ('+m.n+')')),
+   el('div',{className:'kpi-card'},el('div',{className:'kpi-val'},String(gradeCount)),el('div',{className:'kpi-lbl'},'Numero voti')),
+   el('div',{className:'kpi-card'},el('div',{className:'kpi-val'},eur(dadTotal)),el('div',{className:'kpi-lbl'},'Paghetta papà'))
+ );
+ const dadForm=el('form',{className:'full',style:'padding:8px 0 2px'});
+ const dadInp=field('input','Paghetta papà del mese',{type:'number',step:'0.01',value:hasOverride?String(S.dadAllowance[m.k]):'',placeholder:'Auto da movimenti: '+eur(txDadMonth)});
+ const dadSave=el('button',{type:'submit',className:'go',textContent:'Salva paghetta '+m.k});
+ const dadReset=el('button',{type:'button',textContent:'Usa auto'});
+ dadReset.onclick=()=>{delete S.dadAllowance[m.k];save();render();showToast('Paghetta impostata su automatico')};
+ dadForm.append(dadInp,el('div',{className:'row-actions'},dadSave,dadReset));
+ dadForm.onsubmit=e=>{
+   e.preventDefault();
+   const raw=dadInp.value.trim();
+   if(raw===''){delete S.dadAllowance[m.k];}
+   else{const val=num(raw);if(Number.isNaN(val)||val<0){showToast('Importo non valido');return;}S.dadAllowance[m.k]=val;}
+   save();render();showToast('Paghetta mensile salvata');
+ };
 
  // Piano di studio del mese (separato per mese m.k, così si resetta cambiando mese)
  if(!S.studyPlan||typeof S.studyPlan!=='object')S.studyPlan={};
@@ -587,9 +695,10 @@ function scuola(){
    docForm
  );
  return el('div',{},h2('Scuola — '+m.n),sel,
+   kpiGrid,box(dadForm),
    h3('Piano di studio del mese ('+m.n+')'),box(...(spRows.length?spRows:[mut('Nessun piano di studio per questo mese.')]),spForm),
    h3('Verifiche'),box(...(ver.length?ver.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessuna verifica inserita.')])),
-   h3('Voti'),box(...(vot.length?vot.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun voto inserito.')])),
+   h3('Voti ('+m.n+')'),box(...(votMonth.length?votMonth.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun voto inserito per questo mese.')])),
    h3('Compiti e priorità'),box(...(comp.length?comp.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun compito inserito.')])),
    h3('Prompt Tutor AI'),box(...(pr.length?pr.map(x=>row(x.m,x.t,del(S.sc,x))):[mut('Nessun prompt inserito.')])),
    h3('Aggiungi'),box(f),...extra,h2('Archivio Conoscenza'),driveBox);
@@ -662,6 +771,7 @@ $('file').onchange=e=>{
      deadlines:Array.isArray(raw.deadlines)?raw.deadlines:base.deadlines,
      customM:Array.isArray(raw.customM)?raw.customM:null,
      allowance:raw.allowance&&typeof raw.allowance==='object'?raw.allowance:{},
+     dadAllowance:raw.dadAllowance&&typeof raw.dadAllowance==='object'?raw.dadAllowance:{},
      studyPlan:raw.studyPlan&&typeof raw.studyPlan==='object'?raw.studyPlan:{},
      archive:raw.archive&&typeof raw.archive==='object'?Object.assign(base.archive,raw.archive):base.archive
    };
