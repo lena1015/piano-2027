@@ -105,6 +105,20 @@ textarea,.wide{width:100%}textarea{resize:vertical}.neg{color:var(--bad)}.del{pa
 <div id="toast" class="toast" hidden></div>
 </main>
 <script>
+window.addEventListener('error', ev => {
+  const eb = document.getElementById('errBox');
+  if (eb) {
+    eb.hidden = false;
+    eb.textContent = 'Errore JS: ' + (ev.message || 'sconosciuto') + (ev.lineno ? ' (riga ' + ev.lineno + ')' : '');
+  }
+});
+window.addEventListener('unhandledrejection', ev => {
+  const eb = document.getElementById('errBox');
+  if (eb) {
+    eb.hidden = false;
+    eb.textContent = 'Errore Promise: ' + (ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason));
+  }
+});
 const DEP={S:'Scuola e TOLC',I:'Inglese B2',A:'AI',F:'Finanza',L:'Lettura',C:'Corpo e sport',V:'Autonomia e patente'};
 const Z='Zero telefono primi 15 min al risveglio';
 const AIW=['Formula 7+3 per 5 giorni: 7 min di prova, 3 righe di appunti','Libreria prompt: salvare o migliorare 1 prompt','AI tutor: 1 interrogazione simulata (scuola, B2 o TOLC)',"Controllare 1 risposta dell'AI su libro o fonte affidabile"];
@@ -287,12 +301,20 @@ function field(tag,label,p,opts){const e=el(tag,p);e.setAttribute('aria-label',l
 
 function parseDayGoal(x,i){
  if(Array.isArray(x)){
-   const [t,a,b,wd]=x;
-   return {i,t,a:typeof a==='number'?a:1,b:typeof b==='number'?b:31,wd:Array.isArray(wd)?wd:null};
+   const [t,a,b,wd,excl]=x;
+   return {
+     i,
+     t,
+     a:typeof a==='number'?a:1,
+     b:typeof b==='number'?b:31,
+     wd:Array.isArray(wd)?wd:null,
+     excl:Array.isArray(excl)?excl:[]
+   };
  }
- return {i,t:x,a:1,b:31,wd:null};
+ return {i,t:x,a:1,b:31,wd:null,excl:[]};
 }
 function matchDayGoal(gObj,y,mm,g){
+ if(Array.isArray(gObj.excl)&&gObj.excl.includes(g))return false;
  if(g<gObj.a||g>gObj.b)return false;
  if(Array.isArray(gObj.wd)&&gObj.wd.length)return gObj.wd.includes(dowOf(y,mm,g));
  return true;
@@ -494,21 +516,45 @@ function abitudini(){
    if(editingDayIdx===x.i){
      const ef=el('form',{className:'full',style:'padding:8px 0;border-bottom:1px solid var(--line)'});
      const inp=field('input','Modifica testo obiettivo',{value:x.t,className:'full'});
-     const sc=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)],['weekdays','Giorni della settimana']]);
+     const sc=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)],['range','Dal giorno ... al giorno ...'],['weekdays','Giorni della settimana']]);
+     const rFrom=field('input','Giorno inizio modifica',{type:'number',min:first,max:last,value:x.a||day,placeholder:'Dal giorno'});
+     const rTo=field('input','Giorno fine modifica',{type:'number',min:first,max:last,value:x.b||day,placeholder:'Al giorno'});
+     const rangeWrap=el('div',{className:'full',style:'display:none;grid-template-columns:1fr 1fr;gap:8px'},rFrom,rTo);
      const picker=makeWeekdayPicker(x.wd||[curDow]);
      const isWeekdays=Array.isArray(x.wd)&&x.wd.length>0;
-     sc.value=isWeekdays?'weekdays':(x.a===day&&x.b===day?'day':'month');
-     picker.wrap.style.display=sc.value==='weekdays'?'flex':'none';
-     sc.onchange=()=>{picker.wrap.style.display=sc.value==='weekdays'?'flex':'none'};
+     const isRange=!isWeekdays&&(x.a>first||x.b<last)&&x.a!==x.b;
+     sc.value=isWeekdays?'weekdays':(isRange?'range':(x.a===day&&x.b===day?'day':'month'));
+     const syncEditScope=()=>{
+       rangeWrap.style.display=sc.value==='range'?'grid':'none';
+       picker.wrap.style.display=sc.value==='weekdays'?'flex':'none';
+     };
+     syncEditScope();
+     sc.onchange=syncEditScope;
      const saveB=el('button',{type:'submit',className:'go',textContent:'Salva'});
      const cancelB=el('button',{type:'button',textContent:'Annulla'});
      cancelB.onclick=()=>{editingDayIdx=null;render()};
-     ef.append(inp,sc,picker.wrap,saveB,cancelB);
+     ef.append(inp,sc,rangeWrap,picker.wrap,saveB,cancelB);
      ef.onsubmit=e=>{
        e.preventDefault();
        const nt=inp.value.trim();if(!nt)return;
-       if(sc.value==='day')m.d[x.i]=[nt,day,day];
-       else if(sc.value==='weekdays'){
+       if(sc.value==='day'){
+         const orig=m.d[x.i];
+         const isSingleDay=Array.isArray(orig)&&orig[1]===day&&orig[2]===day&&!orig[3];
+         if(isSingleDay){
+           m.d[x.i]=[nt,day,day];
+         }else{
+           const p=parseDayGoal(orig,x.i);
+           const excl=Array.from(new Set([...(p.excl||[]),day]));
+           m.d[x.i]=[p.t,p.a,p.b,p.wd,excl];
+           m.d.push([nt,day,day]);
+         }
+       }else if(sc.value==='range'){
+         let a=parseInt(rFrom.value,10),b=parseInt(rTo.value,10);
+         if(Number.isNaN(a)||Number.isNaN(b)){showToast('Inserisci giorno inizio e fine');return;}
+         a=Math.max(first,Math.min(last,a));b=Math.max(first,Math.min(last,b));
+         if(a>b){const tmp=a;a=b;b=tmp;}
+         m.d[x.i]=[nt,a,b];
+       }else if(sc.value==='weekdays'){
          const wds=picker.get();
          if(!wds.length){showToast('Seleziona almeno un giorno della settimana');return;}
          m.d[x.i]=[nt,1,31,wds];
@@ -518,14 +564,10 @@ function abitudini(){
      return ef;
    }
    const ed=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
-   ed.onclick=()=>{editingDayIdx=x.i;render()};
-   const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo giornaliero'});
-   rm.onclick=()=>{
-     m.d.splice(x.i,1);
-     if(editingDayIdx===x.i)editingDayIdx=null;
-     save();render();
-   };
-   const tag=Array.isArray(x.wd)&&x.wd.length?' ('+x.wd.map(d=>WD[d]).join('/')+')':'';
+   ed.onclick=()=>{editingDayIdx=idx;editingWIdx=null;editingMIdx=null;render()};
+   const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo'});
+   rm.onclick=()=>{m.d.splice(x.i,1);if(editingDayIdx===x.i)editingDayIdx=null;save();render()};
+   const tag=Array.isArray(x.wd)&&x.wd.length?' ('+x.wd.map(d=>WD[d]).join('/')+')':((x.a>first||x.b<last)?' ('+x.a+'–'+x.b+')':'');
    return el('div',{className:'row'},
      el('label',{style:'display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer'},tick(m.k+'.d'+x.i+'.'+day),el('span',{},x.t+tag)),
      el('div',{className:'row-actions'},ed,rm)
@@ -533,16 +575,30 @@ function abitudini(){
  });
  const addDayForm=el('form',{className:'full'});
  const dTxt=field('input','Nuovo obiettivo giornaliero',{placeholder:'Es. 15 min ripasso formula',className:'full'});
- const dScope=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)],['weekdays','Giorni della settimana']]);
+ const dScope=field('select','Durata obiettivo',{className:'full'},[['month','Tutto il mese'],['day','Solo per il '+day+'/'+pad(mm)],['range','Dal giorno ... al giorno ...'],['weekdays','Giorni della settimana']]);
+ const rangeWrap=el('div',{className:'full',style:'display:none;grid-template-columns:1fr 1fr;gap:8px'});
+ const dFrom=field('input','Giorno inizio',{type:'number',min:first,max:last,value:day,placeholder:'Dal giorno'});
+ const dTo=field('input','Giorno fine',{type:'number',min:first,max:last,value:Math.min(last,day+4),placeholder:'Al giorno'});
+ rangeWrap.append(dFrom,dTo);
  const addPicker=makeWeekdayPicker([curDow]);
  addPicker.wrap.style.display='none';
- dScope.onchange=()=>{addPicker.wrap.style.display=dScope.value==='weekdays'?'flex':'none'};
- addDayForm.append(dTxt,dScope,addPicker.wrap,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
+ const syncAddScope=()=>{
+   rangeWrap.style.display=dScope.value==='range'?'grid':'none';
+   addPicker.wrap.style.display=dScope.value==='weekdays'?'flex':'none';
+ };
+ dScope.onchange=syncAddScope;
+ addDayForm.append(dTxt,dScope,rangeWrap,addPicker.wrap,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo giornaliero'));
  addDayForm.onsubmit=e=>{
    e.preventDefault();
    const txt=dTxt.value.trim();if(!txt)return;
    if(dScope.value==='day')m.d.push([txt,day,day]);
-   else if(dScope.value==='weekdays'){
+   else if(dScope.value==='range'){
+     let a=parseInt(dFrom.value,10),b=parseInt(dTo.value,10);
+     if(Number.isNaN(a)||Number.isNaN(b)){showToast('Inserisci giorno inizio e fine');return;}
+     a=Math.max(first,Math.min(last,a));b=Math.max(first,Math.min(last,b));
+     if(a>b){const tmp=a;a=b;b=tmp;}
+     m.d.push([txt,a,b]);
+   }else if(dScope.value==='weekdays'){
      const wds=addPicker.get();
      if(!wds.length){showToast('Seleziona almeno un giorno della settimana');return;}
      m.d.push([txt,1,31,wds]);
@@ -561,15 +617,34 @@ function abitudini(){
        const wkWrap=el('div',{className:'full wk',style:'align-items:center;gap:12px;padding:4px 0'},mut('Settimane:'),...wkNums.map((q,i)=>el('label',{style:'display:flex;align-items:center;gap:4px;font-size:13px;color:var(--fg)',title:mWeeks[i]||''},wkChecks[i],'S'+q)));
        const saveB=el('button',{type:'submit',className:'go',textContent:'Salva'});
        const cancelB=el('button',{type:'button',textContent:'Annulla'});
-       cancelB.onclick=()=>{editingWIdx=null;render()};
-       ef.append(inp,wkWrap,saveB,cancelB);
+       cancelB.onclick=()=>{editingDayIdx=null;render()};
+       ef.append(inp,sc,rangeWrap,picker.wrap,saveB,cancelB);
        ef.onsubmit=e=>{
          e.preventDefault();
          const nt=inp.value.trim();if(!nt)return;
-         const nwks=wkNums.filter((_,i)=>wkChecks[i].checked);
-         if(!nwks.length){showToast('Seleziona almeno una settimana');return;}
-         m.w[idx]=[code,nt,nwks];
-         editingWIdx=null;save();render();
+         if(sc.value==='day'){
+           const orig=m.d[x.i];
+           const isSingleDay=Array.isArray(orig)&&orig[1]===day&&orig[2]===day&&!orig[3];
+           if(isSingleDay){
+             m.d[x.i]=[nt,day,day];
+           }else{
+             const p=parseDayGoal(orig,x.i);
+             const excl=Array.from(new Set([...(p.excl||[]),day]));
+             m.d[x.i]=[p.t,p.a,p.b,p.wd,excl];
+             m.d.push([nt,day,day]);
+           }
+         }else if(sc.value==='range'){
+           let a=parseInt(rFrom.value,10),b=parseInt(rTo.value,10);
+           if(Number.isNaN(a)||Number.isNaN(b)){showToast('Inserisci giorno inizio e fine');return;}
+           a=Math.max(first,Math.min(last,a));b=Math.max(first,Math.min(last,b));
+           if(a>b){const tmp=a;a=b;b=tmp;}
+           m.d[x.i]=[nt,a,b];
+         }else if(sc.value==='weekdays'){
+           const wds=picker.get();
+           if(!wds.length){showToast('Seleziona almeno un giorno della settimana');return;}
+           m.d[x.i]=[nt,1,31,wds];
+         }else m.d[x.i]=nt;
+         editingDayIdx=null;save();render();
        };
        return ef;
      }
