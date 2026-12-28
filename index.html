@@ -564,7 +564,7 @@ function abitudini(){
      return ef;
    }
    const ed=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
-   ed.onclick=()=>{editingDayIdx=idx;editingWIdx=null;editingMIdx=null;render()};
+   ed.onclick=()=>{editingDayIdx=x.i;editingWIdx=null;editingMIdx=null;render()};
    const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo'});
    rm.onclick=()=>{m.d.splice(x.i,1);if(editingDayIdx===x.i)editingDayIdx=null;save();render()};
    const tag=Array.isArray(x.wd)&&x.wd.length?' ('+x.wd.map(d=>WD[d]).join('/')+')':((x.a>first||x.b<last)?' ('+x.a+'–'+x.b+')':'');
@@ -617,34 +617,15 @@ function abitudini(){
        const wkWrap=el('div',{className:'full wk',style:'align-items:center;gap:12px;padding:4px 0'},mut('Settimane:'),...wkNums.map((q,i)=>el('label',{style:'display:flex;align-items:center;gap:4px;font-size:13px;color:var(--fg)',title:mWeeks[i]||''},wkChecks[i],'S'+q)));
        const saveB=el('button',{type:'submit',className:'go',textContent:'Salva'});
        const cancelB=el('button',{type:'button',textContent:'Annulla'});
-       cancelB.onclick=()=>{editingDayIdx=null;render()};
-       ef.append(inp,sc,rangeWrap,picker.wrap,saveB,cancelB);
+       cancelB.onclick=()=>{editingWIdx=null;render()};
+       ef.append(inp,wkWrap,saveB,cancelB);
        ef.onsubmit=e=>{
          e.preventDefault();
          const nt=inp.value.trim();if(!nt)return;
-         if(sc.value==='day'){
-           const orig=m.d[x.i];
-           const isSingleDay=Array.isArray(orig)&&orig[1]===day&&orig[2]===day&&!orig[3];
-           if(isSingleDay){
-             m.d[x.i]=[nt,day,day];
-           }else{
-             const p=parseDayGoal(orig,x.i);
-             const excl=Array.from(new Set([...(p.excl||[]),day]));
-             m.d[x.i]=[p.t,p.a,p.b,p.wd,excl];
-             m.d.push([nt,day,day]);
-           }
-         }else if(sc.value==='range'){
-           let a=parseInt(rFrom.value,10),b=parseInt(rTo.value,10);
-           if(Number.isNaN(a)||Number.isNaN(b)){showToast('Inserisci giorno inizio e fine');return;}
-           a=Math.max(first,Math.min(last,a));b=Math.max(first,Math.min(last,b));
-           if(a>b){const tmp=a;a=b;b=tmp;}
-           m.d[x.i]=[nt,a,b];
-         }else if(sc.value==='weekdays'){
-           const wds=picker.get();
-           if(!wds.length){showToast('Seleziona almeno un giorno della settimana');return;}
-           m.d[x.i]=[nt,1,31,wds];
-         }else m.d[x.i]=nt;
-         editingDayIdx=null;save();render();
+         const nextWks=wkNums.filter((_,i)=>wkChecks[i].checked);
+         if(!nextWks.length){showToast('Seleziona almeno una settimana');return;}
+         m.w[idx]=[code,nt,nextWks];
+         editingWIdx=null;save();render();
        };
        return ef;
      }
