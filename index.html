@@ -269,6 +269,9 @@ let calDay=initIso.slice(0,7)===M[calMonthIdx].k?initNow.getDate():1;
 let histFilter='all';
 let daysScrollPos=0;
 let editingDayIdx=null;
+let editingWIdx=null;
+let editingMIdx=null;
+let addingDepCode=null;
 
 function showToast(msg){
   const t=$('toast');if(!t)return;t.textContent=msg;t.hidden=false;
@@ -469,7 +472,7 @@ function abitudini(){
  if(day<first||day>last)day=first;
  const curDow=dowOf(y,mm,day);
  const sel=field('select','Mese Abitudini',{className:'wide'},M.map((x,i)=>[i,x.n]));
- sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=mi===0?7:1;daysScrollPos=0;editingDayIdx=null;render()};
+ sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=mi===0?7:1;daysScrollPos=0;editingDayIdx=null;editingWIdx=null;editingMIdx=null;addingDepCode=null;render()};
  const strip=el('div',{className:'days'});
  for(let g=first;g<=last;g++){
    const wdName=WD[dowOf(y,mm,g)];
@@ -548,46 +551,97 @@ function abitudini(){
  };
  const deps=Object.entries(DEP).map(([code,name])=>{
    const mWeeks=getMonthWeeks(m.k);
-   const ds=st.depStats[code],defWks=mi===0&&code==='A'?[3,4,5].filter(q=>q<=mWeeks.length):mWeeks.map((_,i)=>i+1);
+   const wkNums=mWeeks.map((_,i)=>i+1);
+   const ds=st.depStats[code],defWks=mi===0&&code==='A'?[3,4,5].filter(q=>q<=mWeeks.length):wkNums;
    const wRows=m.w.map((x,i)=>[x[0],x[1],i,Array.isArray(x[2])&&x[2].length?x[2]:defWks]).filter(x=>x[0]===code).map(([_,txt,idx,wks])=>{
+     if(editingWIdx===idx){
+       const ef=el('form',{className:'full',style:'padding:8px 0;border-bottom:1px solid var(--line)'});
+       const inp=field('input','Modifica obiettivo settimanale',{value:txt,className:'full'});
+       const wkChecks=wkNums.map(q=>el('input',{type:'checkbox',checked:wks.includes(q)}));
+       const wkWrap=el('div',{className:'full wk',style:'align-items:center;gap:12px;padding:4px 0'},mut('Settimane:'),...wkNums.map((q,i)=>el('label',{style:'display:flex;align-items:center;gap:4px;font-size:13px;color:var(--fg)',title:mWeeks[i]||''},wkChecks[i],'S'+q)));
+       const saveB=el('button',{type:'submit',className:'go',textContent:'Salva'});
+       const cancelB=el('button',{type:'button',textContent:'Annulla'});
+       cancelB.onclick=()=>{editingWIdx=null;render()};
+       ef.append(inp,wkWrap,saveB,cancelB);
+       ef.onsubmit=e=>{
+         e.preventDefault();
+         const nt=inp.value.trim();if(!nt)return;
+         const nwks=wkNums.filter((_,i)=>wkChecks[i].checked);
+         if(!nwks.length){showToast('Seleziona almeno una settimana');return;}
+         m.w[idx]=[code,nt,nwks];
+         editingWIdx=null;save();render();
+       };
+       return ef;
+     }
+     const ed=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
+     ed.onclick=()=>{editingWIdx=idx;editingMIdx=null;render()};
      const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo'});
-     rm.onclick=()=>{m.w.splice(idx,1);save();render()};
-     return el('div',{className:'row'},el('span',{},txt),el('div',{className:'wk'},...wks.map(q=>el('label',{title:mWeeks[q-1]||''},tick(m.k+'.w'+idx+'.'+q),'S'+q,mWeeks[q-1]?el('span',{style:'font-size:9px;opacity:.8;white-space:nowrap'},mWeeks[q-1]):''))),rm);
+     rm.onclick=()=>{m.w.splice(idx,1);if(editingWIdx===idx)editingWIdx=null;save();render()};
+     return el('div',{className:'row'},el('span',{},txt),el('div',{className:'wk'},...wks.map(q=>el('label',{title:mWeeks[q-1]||''},tick(m.k+'.w'+idx+'.'+q),'S'+q,mWeeks[q-1]?el('span',{style:'font-size:9px;opacity:.8;white-space:nowrap'},mWeeks[q-1]):''))),el('div',{className:'row-actions'},ed,rm));
    });
    const mRows=m.m.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code).map(([_,txt,idx])=>{
+     if(editingMIdx===idx){
+       const ef=el('form',{className:'full',style:'padding:8px 0;border-bottom:1px solid var(--line)'});
+       const inp=field('input','Modifica obiettivo mensile',{value:txt,className:'full'});
+       const saveB=el('button',{type:'submit',className:'go',textContent:'Salva'});
+       const cancelB=el('button',{type:'button',textContent:'Annulla'});
+       cancelB.onclick=()=>{editingMIdx=null;render()};
+       ef.append(inp,saveB,cancelB);
+       ef.onsubmit=e=>{
+         e.preventDefault();
+         const nt=inp.value.trim();if(!nt)return;
+         m.m[idx]=[code,nt];
+         editingMIdx=null;save();render();
+       };
+       return ef;
+     }
+     const ed=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
+     ed.onclick=()=>{editingMIdx=idx;editingWIdx=null;render()};
      const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo'});
-     rm.onclick=()=>{m.m.splice(idx,1);save();render()};
-     return el('label',{className:'row'},tick(m.k+'.m'+idx),el('span',{},txt),rm);
+     rm.onclick=()=>{m.m.splice(idx,1);if(editingMIdx===idx)editingMIdx=null;save();render()};
+     return el('div',{className:'row'},
+       el('label',{style:'display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer'},tick(m.k+'.m'+idx),el('span',{},txt)),
+       el('div',{className:'row-actions'},ed,rm)
+     );
    });
+   let addArea;
+   if(addingDepCode===code){
+     const af=el('form',{className:'full',style:'padding:10px 0 4px;border-top:1px solid var(--line)'});
+     const oType=field('select','Tipo obiettivo',{className:'full'},[['w','Settimanale (scegli settimane)'],['m','Mensile']]);
+     const oTxt=field('input','Testo obiettivo',{placeholder:'Nuovo obiettivo per '+name,className:'full'});
+     const wkChecks=wkNums.map(()=>el('input',{type:'checkbox',checked:true}));
+     const wkWrap=el('div',{className:'full wk',style:'align-items:center;gap:12px;padding:4px 0'},mut('Settimane:'),...wkNums.map((q,i)=>el('label',{style:'display:flex;align-items:center;gap:4px;font-size:13px;color:var(--fg)',title:mWeeks[i]||''},wkChecks[i],'S'+q)));
+     oType.onchange=()=>{wkWrap.style.display=oType.value==='w'?'flex':'none'};
+     const saveB=el('button',{type:'submit',className:'go',textContent:'Aggiungi'});
+     const cancelB=el('button',{type:'button',textContent:'Annulla'});
+     cancelB.onclick=()=>{addingDepCode=null;render()};
+     af.append(oType,wkWrap,oTxt,saveB,cancelB);
+     af.onsubmit=e=>{
+       e.preventDefault();const txt=oTxt.value.trim();if(!txt)return;
+       if(oType.value==='w'){
+         const wks=wkNums.filter((_,i)=>wkChecks[i].checked);
+         if(!wks.length){showToast('Seleziona almeno una settimana');return;}
+         m.w.push([code,txt,wks]);
+       }else{
+         m.m.push([code,txt]);
+       }
+       addingDepCode=null;save();render();
+     };
+     addArea=af;
+   }else{
+     const addBtn=el('button',{type:'button',className:'edit-btn',textContent:'+ Aggiungi in '+name,style:'margin:8px 0 4px;width:100%'});
+     addBtn.onclick=()=>{addingDepCode=code;editingWIdx=null;editingMIdx=null;render()};
+     addArea=addBtn;
+   }
    return el('div',{className:'dep-card'+(ds.pct===100?' done':'')},
      el('div',{className:'dep-head'},el('span',{className:'dep-title'},name),el('span',{className:'dep-meta'},ds.pct+'%')),
      bar(ds.pct),
      ...(wRows.length?[mut('Ogni settimana'),...wRows]:[]),
-     ...(mRows.length?[mut('Obiettivo del mese'),...mRows]:[])
+     ...(mRows.length?[mut('Obiettivo del mese'),...mRows]:[]),
+     addArea
    );
  });
- const addObjForm=el('form',{className:'full'});
- const oDep=field('select','Settore',{},Object.entries(DEP));
- const oType=field('select','Tipo obiettivo',{},[['w','Settimanale (scegli settimane)'],['m','Mensile']]);
- const oTxt=field('input','Testo obiettivo',{placeholder:'Nuovo obiettivo settimanale o mensile',className:'full'});
- const curWeeks=getMonthWeeks(m.k);
- const wkNums=curWeeks.map((_,i)=>i+1);
- const wkChecks=wkNums.map(()=>el('input',{type:'checkbox',checked:true}));
- const wkWrap=el('div',{className:'full wk',style:'align-items:center;gap:12px;padding:4px 0'},mut('Settimane:'),...wkNums.map((q,i)=>el('label',{style:'display:flex;align-items:center;gap:4px;font-size:13px;color:var(--fg)',title:curWeeks[i]||''},wkChecks[i],'S'+q)));
- oType.onchange=()=>{wkWrap.style.display=oType.value==='w'?'flex':'none'};
- addObjForm.append(oDep,oType,wkWrap,oTxt,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo al settore'));
- addObjForm.onsubmit=e=>{
-   e.preventDefault();const txt=oTxt.value.trim();if(!txt)return;
-   if(oType.value==='w'){
-     const wks=wkNums.filter((_,i)=>wkChecks[i].checked);
-     if(!wks.length){showToast('Seleziona almeno una settimana');return;}
-     m.w.push([oDep.value,txt,wks]);
-   }else{
-     m.m.push([oDep.value,txt]);
-   }
-   save();render();
- };
- const out=el('div',{},h2(m.n),sel,strip,h2('Abitudini del '+WD[curDow]+' '+day+'/'+pad(mm)),box(...dRows,addDayForm),h2('Obiettivi settimanali e mensili per settore'),...deps,h3('Aggiungi un nuovo obiettivo'),box(addObjForm));
+ const out=el('div',{},h2(m.n),sel,strip,h2('Abitudini del '+WD[curDow]+' '+day+'/'+pad(mm)),box(...dRows,addDayForm),h2('Obiettivi settimanali e mensili per settore'),...deps);
  requestAnimationFrame(()=>{const s=document.querySelector('.days');if(s)s.scrollLeft=daysScrollPos;});
  return out;
 }
