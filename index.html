@@ -1018,11 +1018,11 @@ async function syncToSheet(silent=true){
   const ent=S.tx.filter(x=>x.c==='Entrate').reduce((a,x)=>a+(Number(x.i)||0),0);
   const usc=S.tx.filter(x=>x.c!=='Entrate').reduce((a,x)=>a+(Number(x.i)||0),0);
   const saldo=S.start+ent-usc;
-  const mObj=M.find(m=>m.k===mk);
+  const mObj=M.find(x=>x.k===mk)||M[mi];
   const obiettiviList=mObj?mObj.d.map((x,i)=>parseDayGoal(x,i)).filter(x=>matchDayGoal(x,y,mm,g)):[];
   const totOggi=obiettiviList.length;
-  const doneOggi=mObj?obiettiviList.filter(x=>S.t[mk+'.d'+x.i+'.'+g]).length:0;
-  const obiettiviOggi=obiettiviList.map(x=>(S.t[mk+'.d'+x.i+'.'+g]?'[x] ':'[ ] ')+x.t);
+  const doneOggi=mObj?obiettiviList.filter(x=>S.t[mObj.k+'.d'+x.i+'.'+g]).length:0;
+  const obiettiviOggi=obiettiviList.map(x=>(S.t[mObj.k+'.d'+x.i+'.'+g]?'[x] ':'[ ] ')+x.t).join('\n');
   const verifiche=S.sc.filter(x=>x.k==='v').map(x=>itd(x.d)+' '+x.m+' — '+x.t);
   try{
     await fetch(u,{
