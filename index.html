@@ -971,6 +971,20 @@ function finanza(){
 function automazioni(){
  const urlInp=field('input','URL Web App Apps Script',{type:'url',value:S.autoUrl||'',placeholder:'https://script.google.com/macros/s/.../exec',className:'full'});
  const saveBtn=el('button',{type:'button',className:'go',textContent:'Salva URL & Aggiorna'});
+  const syncBtn=el('button',{type:'button',className:'go',textContent:'Sincronizza dati con Sheet'});
+syncBtn.onclick=async()=>{
+  const u=(S.autoUrl||'').trim();
+  if(!u){showToast('Inserisci prima l\'URL Apps Script');return;}
+  const ent=S.tx.filter(x=>x.c==='Entrate').reduce((a,x)=>a+x.i,0);
+  const usc=S.tx.filter(x=>x.c!=='Entrate').reduce((a,x)=>a+x.i,0);
+  const saldo=S.start+ent-usc;
+  const ver=S.sc.filter(x=>x.k==='v').slice(0,3).map(x=>x.m+' ('+(x.d||'data n.d.')+')').join(', ');
+  const st=calcMonthStats(mi);
+  try{
+    await fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({saldo,doneOggi:st.done,totOggi:st.tot,verifiche:ver})});
+    showToast('Dati inviati a DB_PERCORSO_2027');
+  }catch(err){showToast('Errore invio: '+err.message);}
+};
  const statusBox=el('div',{id:'autoStatus'},mut('Premi "Salva URL & Aggiorna" per leggere stato ed errori dal tuo DB_PERCORSO_2027.'));
  const loadStatus=async()=>{
    const u=(S.autoUrl||'').trim();
@@ -994,7 +1008,7 @@ function automazioni(){
  };
  saveBtn.onclick=()=>{S.autoUrl=urlInp.value.trim();save();loadStatus()};
  if(S.autoUrl)loadStatus();
- return el('div',{},h2('Centro di controllo Automazioni'),box(el('div',{className:'row',style:'flex-direction:column;align-items:stretch;gap:8px'},urlInp,saveBtn)),statusBox);
+ return el('div',{},h2('Centro di controllo Automazioni'),box(el('div',{className:'row',style:'flex-direction:column;align-items:stretch;gap:8px'},urlInp,saveBtn,syncBtn)),statusBox);
 }
 
 function render(){
