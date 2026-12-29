@@ -968,15 +968,44 @@ function finanza(){
  return el('div',{},h2('Saldo'),summary,h2('Le 3 buste'),bBox,h3('Nuovo movimento'),box(f),h2('Movimenti per mese'),...monthGroups,h2('Grafico finanza mese per mese'),chartBox);
 }
 
+function automazioni(){
+ const urlInp=field('input','URL Web App Apps Script',{type:'url',value:S.autoUrl||'',placeholder:'https://script.google.com/macros/s/.../exec',className:'full'});
+ const saveBtn=el('button',{type:'button',className:'go',textContent:'Salva URL & Aggiorna'});
+ const statusBox=el('div',{id:'autoStatus'},mut('Premi "Salva URL & Aggiorna" per leggere stato ed errori dal tuo DB_PERCORSO_2027.'));
+ const loadStatus=async()=>{
+   const u=(S.autoUrl||'').trim();
+   if(!u){statusBox.innerHTML='';statusBox.append(mut('Inserisci l\'URL del deployment di Apps Script qui sopra.'));return;}
+   statusBox.innerHTML='';statusBox.append(mut('Caricamento stato automazioni...'));
+   try{
+     const res=await fetch(u);
+     const data=await res.json();
+     if(!data.ok)throw new Error(data.error||'Errore risposta');
+     const pendBox=data.pending?box(
+       el('div',{style:'font-weight:700;padding:8px 0'},'In attesa di conferma ('+data.pending+')'),
+       ...data.pendingList.map(x=>row(x.cat,x.title+' ('+x.origin+')'))
+     ):box(mut('Nessun file scolastico in attesa di conferma.'));
+     const logRows=(data.logs||[]).map(l=>row(l.ts,l.name+' — '+l.status+(l.err?' ('+l.err+')':''),el('span',{className:'badge',textContent:l.active==='OFF'?'PAUSA':'ATTIVA'})));
+     statusBox.innerHTML='';
+     statusBox.append(h3('Da confermare'),pendBox,h3('Ultime esecuzioni'),box(...(logRows.length?logRows:[mut('Nessuna esecuzione registrata.')])));
+   }catch(err){
+     statusBox.innerHTML='';
+     statusBox.append(el('div',{className:'mut',style:'color:var(--bad)'},'Impossibile leggere lo stato: '+err.message));
+   }
+ };
+ saveBtn.onclick=()=>{S.autoUrl=urlInp.value.trim();save();loadStatus()};
+ if(S.autoUrl)loadStatus();
+ return el('div',{},h2('Centro di controllo Automazioni'),box(el('div',{className:'row',style:'flex-direction:column;align-items:stretch;gap:8px'},urlInp,saveBtn)),statusBox);
+}
+
 function render(){
  try{
   const nav=$('nav');nav.innerHTML='';
-  ['Davide','Agenda','Abitudini','Scuola','Finanza'].forEach(t=>{
+  ['Davide','Agenda','Abitudini','Scuola','Finanza','Automazioni'].forEach(t=>{
     const b=el('button',{type:'button',className:t===tab?'sel':'','aria-pressed':t===tab?'true':'false',textContent:t});
     b.onclick=()=>{tab=t;render()};nav.append(b);
   });
   const app=$('app');app.innerHTML='';
-  app.append(tab==='Davide'?davide():tab==='Agenda'?agenda():tab==='Abitudini'?abitudini():tab==='Scuola'?scuola():finanza());
+  app.append(tab==='Davide'?davide():tab==='Agenda'?agenda():tab==='Abitudini'?abitudini():tab==='Scuola'?scuola():tab==='Finanza'?finanza():automazioni());
   $('errBox').hidden=true;
  }catch(err){
   console.error(err);
@@ -1009,7 +1038,8 @@ $('file').onchange=e=>{
      allowance:raw.allowance&&typeof raw.allowance==='object'?raw.allowance:{},
      dadAllowance:raw.dadAllowance&&typeof raw.dadAllowance==='object'?raw.dadAllowance:{},
      studyPlan:raw.studyPlan&&typeof raw.studyPlan==='object'?raw.studyPlan:{},
-     archive:raw.archive&&typeof raw.archive==='object'?Object.assign(base.archive,raw.archive):base.archive
+     archive:raw.archive&&typeof raw.archive==='object'?Object.assign(base.archive,raw.archive):base.archive,
+     autoUrl:raw.autoUrl||''
    };
    if(Array.isArray(S.customM)&&S.customM.length===M.length){
      for(let i=0;i<M.length;i++){M[i].d=S.customM[i].d;M[i].w=S.customM[i].w;M[i].m=S.customM[i].m;}
