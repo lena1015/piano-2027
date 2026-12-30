@@ -120,6 +120,21 @@ window.addEventListener('unhandledrejection', ev => {
   }
 });
 const DEP={S:'Scuola e TOLC',I:'Inglese B2',A:'AI',F:'Finanza',L:'Lettura',C:'Corpo e sport',V:'Autonomia e patente'};
+const CAL_COLORS={
+  'Davide Lenares':'#039be5',
+  'Allenamenti Calcio':'#e67c73',
+  'Amici':'#f6bf26',
+  'Compleanni':'#33b679',
+  'Famiglia':'#8e24aa',
+  'Scuola':'#3f51b5',
+  'Festività in Italia':'#0b8043'
+};
+function colorOfEvent(ev){
+  if(ev.color)return ev.color;
+  if(ev.calendar&&CAL_COLORS[ev.calendar])return CAL_COLORS[ev.calendar];
+  if(ev.isSchool)return CAL_COLORS['Scuola'];
+  return 'var(--acc)';
+}
 const Z='Zero telefono primi 15 min al risveglio';
 const AIW=['Formula 7+3 per 5 giorni: 7 min di prova, 3 righe di appunti','Libreria prompt: salvare o migliorare 1 prompt','AI tutor: 1 interrogazione simulata (scuola, B2 o TOLC)',"Controllare 1 risposta dell'AI su libro o fonte affidabile"];
 const SW=['Aggiornare registro verifiche, voti e compiti (domenica)','Ripassare gli argomenti segnati prima di ogni verifica'];
@@ -490,7 +505,11 @@ function agenda(){
    const isPast=k<todayIso;
    const cell=el('button',{type:'button',className:'cal-cell'+(k===todayIso?' today':'')+(g===calDay?' sel':'')+(isPast?' past':'')});
    cell.append(el('div',{className:'cal-num'},String(g)));
-   evs.slice(0,2).forEach(ev=>cell.append(el('span',{className:'ev-pill',textContent:(ev.time?ev.time+' ':'')+ev.title})));
+   evs.slice(0,2).forEach(ev=>{
+     const pill=el('span',{className:'ev-pill',textContent:(ev.time?ev.time+' ':'')+ev.title});
+     pill.style.background=colorOfEvent(ev);
+     cell.append(pill);
+   });
    if(evs.length>2)cell.append(el('span',{className:'ev-more',textContent:'+'+(evs.length-2)+' altri'}));
    cell.onclick=()=>{calDay=g;render()};
    grid.append(cell);
@@ -507,7 +526,7 @@ function agenda(){
  const evBox=box(
    ...(evs.length?evs.map(ev=>
      ev.fromCal
-       ?row(ev.time||'Giorno',ev.title,el('span',{className:'mut',textContent:'Calendar'}))
+       ?row(ev.time||'Giorno',ev.title,el('span',{className:'mut',textContent:ev.calendar||'Calendar',style:`border-left:4px solid ${colorOfEvent(ev)};padding-left:6px`}))
        :row(ev.time,ev.title,del(localEvs,ev._ref||ev))
    ):[mut('Nessun evento per il '+calDay+'/'+pad(mm)+'.')]),
    evForm
@@ -1095,37 +1114,6 @@ function scheduleSync(){
   clearTimeout(syncTimer);
   syncTimer=setTimeout(()=>syncToSheet(true),2500);
 }
-
-async function pullFromCloud(){
-  const u=(S.autoUrl||'').trim();
-  if(!u)return;
-  try{
-    const res=await fetch(u);
-    const data=await res.json();
-    if(!data.ok)return;
-    let changed=false;
-    if(Array.isArray(data.calendarEvents)){
-      S.calEvents=data.calendarEvents;
-      changed=true;
-    }
-    if(data.appState&&data.appState.updatedAt&&(!S.updatedAt||data.appState.updatedAt>S.updatedAt)){
-      const keepUrl=S.autoUrl;
-      const keepCal=S.calEvents||[];
-      Object.assign(S,data.appState);
-      S.autoUrl=keepUrl;
-      S.calEvents=keepCal;
-      if(Array.isArray(S.customM)&&S.customM.length===M.length){
-        for(let i=0;i<M.length;i++){M[i].d=S.customM[i].d;M[i].w=S.customM[i].w;M[i].m=S.customM[i].m;}
-      }
-      localStorage.setItem(KEY,JSON.stringify(S));
-      changed=true;
-    }
-    if(changed)render();
-  }catch(err){
-    console.warn('Pull cloud:',err);
-  }
-}
-
 async function syncToSheet(silent=true){
   const u=(S.autoUrl||'').trim();
   if(!u)return;
@@ -1138,28 +1126,15 @@ async function syncToSheet(silent=true){
   const totOggi=obiettiviList.length;
   const doneOggi=mObj?obiettiviList.filter(x=>S.t[mObj.k+'.d'+x.i+'.'+g]).length:0;
   const obiettiviOggi=obiettiviList.map(x=>(S.t[mObj.k+'.d'+x.i+'.'+g]?'[x] ':'[ ] ')+x.t).join('\n');
-  const verifiche=S.sc.filter(x=>x.k==='v').map(x=>itd(x.d)+' '+x.m+' — '+x.t).join(' | ');
-
-  S.updatedAt=now.toISOString();
-  const stateToSave=Object.assign({},S);
-  delete stateToSave.calEvents; // Non salviamo gli eventi temporanei di Calendar nel DB centrale
-
+  const verifiche=S.sc.filter(x=>x.k==='v').map(x=>itd(x.d)+' '+x.m+' — '+x.t);
   try{
-    const res=await fetch(u,{
+    await fetch(u,{
       method:'POST',
+      mode:'no-cors',
       headers:{'Content-Type':'text/plain'},
-      body:JSON.stringify({
-        mode:'SYNC_FULL',
-        state:stateToSave,
-        saldo,doneOggi,totOggi,verifiche,obiettiviOggi,ts:now.toISOString()
-      })
+      body:JSON.stringify({saldo,doneOggi,totOggi,verifiche,obiettiviOggi,ts:now.toISOString()})
     });
-    const data=await res.json();
-    if(data.ok&&data.scUpdated&&Array.isArray(data.sc)){
-      S.sc=data.sc;
-      localStorage.setItem(KEY,JSON.stringify(S));
-    }
-    if(!silent)showToast('Sincronizzato (Cloud + Calendar + Sheets)');
+    if(!silent)showToast('Stato sincronizzato con Apps Script');
   }catch(err){
     if(!silent)showToast('Errore sync: '+err.message);
   }
@@ -1259,7 +1234,6 @@ $('file').onchange=e=>{
  r.readAsText(f);
 };
 render();
-if(S.autoUrl)pullFromCloud();
 </script>
 </body>
 </html>
