@@ -1173,6 +1173,26 @@ function automazioni(){
    row('Controllo file pendenti','Elenco dei file scolastici in attesa di conferma e log delle ultime esecuzioni.')
  );
  const statusBox=el('div',{id:'autoStatus'},mut('Premi "Salva URL & Aggiorna" per leggere stato ed errori dal tuo DB_PERCORSO_2027.'));
+
+ const resolvePending=async(id,action,title,dateIso)=>{
+   const u=(S.autoUrl||'').trim();
+   if(!u){showToast('Inserisci prima l\'URL Apps Script');return;}
+   if(action==='OK'&&!dateIso){showToast('Seleziona una data prima di inviare a Calendar');return;}
+   try{
+     const res=await fetch(u,{
+       method:'POST',
+       headers:{'Content-Type':'text/plain'},
+       body:JSON.stringify({mode:'UPDATE_PENDING',id,action,title,dateIso})
+     });
+     const data=await res.json();
+     if(!data.ok)throw new Error(data.error||'Errore aggiornamento');
+     showToast(action==='OK'?'Inserito in Calendar':action==='AVVISO'?'Archiviato come avviso':'Ignorato');
+     loadStatus();
+   }catch(err){
+     showToast('Errore: '+err.message);
+   }
+ };
+
  const loadStatus=async()=>{
    const u=(S.autoUrl||'').trim();
    if(!u){statusBox.innerHTML='';statusBox.append(mut('Inserisci l\'URL del deployment di Apps Script qui sopra.'));return;}
@@ -1182,10 +1202,25 @@ function automazioni(){
      const data=await res.json();
      if(!data.ok)throw new Error(data.error||'Errore risposta');
      S.calEvents=Array.isArray(data.calendarEvents)?data.calendarEvents:[];
+
      const pendBox=data.pending?box(
        el('div',{style:'font-weight:700;padding:8px 0'},'In attesa di conferma ('+data.pending+')'),
-       ...data.pendingList.map(x=>row(x.cat,x.title+' ('+x.origin+')'))
+       ...data.pendingList.map(x=>{
+         const dInp=field('input','Data evento',{type:'date',value:isoOf(new Date())});
+         dInp.style.padding='5px 7px';
+         const bCal=el('button',{type:'button',className:'go edit-btn',textContent:'Calendar'});
+         bCal.onclick=()=>resolvePending(x.id,'OK',x.title,dInp.value);
+         const bAvv=el('button',{type:'button',className:'edit-btn',textContent:'Avviso'});
+         bAvv.onclick=()=>resolvePending(x.id,'AVVISO',x.title,'');
+         const bIgn=el('button',{type:'button',className:'del edit-btn',textContent:'Ignora'});
+         bIgn.onclick=()=>resolvePending(x.id,'IGNORA',x.title,'');
+         return el('div',{className:'row',style:'flex-direction:column;align-items:stretch;gap:6px'},
+           el('div',{},el('small',{style:'margin-right:8px'},x.cat),el('strong',{},x.title),mut(x.origin)),
+           el('div',{style:'display:flex;gap:6px;flex-wrap:wrap;align-items:center'},dInp,bCal,bAvv,bIgn)
+         );
+       })
      ):box(mut('Nessun file scolastico in attesa di conferma.'));
+
      const logRows=(data.logs||[]).map(l=>row(l.ts,l.name+' — '+l.status+(l.err?' ('+l.err+')':''),el('span',{className:'badge',textContent:l.active==='OFF'?'PAUSA':'ATTIVA'})));
      statusBox.innerHTML='';
      statusBox.append(h3('Da confermare'),pendBox,h3('Ultime esecuzioni'),box(...(logRows.length?logRows:[mut('Nessuna esecuzione registrata.')])));
@@ -1194,6 +1229,7 @@ function automazioni(){
      statusBox.append(el('div',{className:'mut',style:'color:var(--bad)'},'Impossibile leggere lo stato: '+err.message));
    }
  };
+
  saveBtn.onclick=()=>{S.autoUrl=urlInp.value.trim();save();loadStatus()};
  syncBtn.onclick=()=>syncToSheet(false);
  if(S.autoUrl)loadStatus();
