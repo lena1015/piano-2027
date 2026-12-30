@@ -120,6 +120,16 @@ window.addEventListener('unhandledrejection', ev => {
   }
 });
 const DEP={S:'Scuola e TOLC',I:'Inglese B2',A:'AI',F:'Finanza',L:'Lettura',C:'Corpo e sport',V:'Autonomia e patente'};
+const SKILLS_GUIDE = [
+  ['Cacciatore di Errori', 'Quando sbagli un quiz Patente B, TOLC-B, B2, Matematica o Chimica: incolla domanda + risposta errata.'],
+  ['Sparring Partner B2', 'Quando vuoi simulare lo Speaking Cambridge B2 (Part 1–4) su Gemini Live o con foto dal libro.'],
+  ['Simulatore di Interrogazione', 'Prima di un\'interrogazione o verifica (Storia, Filosofia, Scienze, Fisica, Biologia) usando i tuoi appunti.'],
+  ['Sintetizzatore Interdisciplinare', 'Quando devi creare collegamenti originali tra scuola, libri letti, filosofia, storia e AI per l\'orale.'],
+  ['Traduttore di Libri in Azione', 'Appena finisci un capitolo di un libro: raccontalo per trasformarlo in micro-abitudine e nota Web App 2.'],
+  ['Active Recall Libri', 'Quando vuoi ripassare attivamente i libri già letti con citazioni e indizi (senza cambiare la spunta di lettura).'],
+  ['Generatore Vinted', 'Quando vuoi vendere un oggetto: carica la foto per ottenere titolo, descrizione, condizioni e prezzo.'],
+  ['Auditor Totale 2027', 'A fine mese: carica .json (Web App 1) + .md (Web App 2) per l\'audit onesto 60/20/20 e priorità mese dopo.']
+];
 const CAL_COLORS={
   'Davide Lenares':'#039be5',
   'Allenamenti Calcio':'#e67c73',
@@ -807,7 +817,18 @@ function abitudini(){
      addArea
    );
  });
- const out=el('div',{},h2(m.n),sel,strip,h2('Abitudini del '+WD[curDow]+' '+day+'/'+pad(mm)),box(...dRows,addDayForm),h2('Obiettivi settimanali e mensili per settore'),...deps);
+ const skillsCard = box(
+   ...SKILLS_GUIDE.map(([name, when]) => row(name, when))
+ );
+ const out=el('div',{},
+   h2(m.n),sel,strip,
+   h2('Abitudini del '+WD[curDow]+' '+day+'/'+pad(mm)),
+   box(...dRows,addDayForm),
+   h2('Obiettivi settimanali e mensili per settore'),
+   ...deps,
+   h2('Skill On-Demand (quando usarle)'),
+   skillsCard
+ );
  requestAnimationFrame(()=>{const s=document.querySelector('.days');if(s)s.scrollLeft=daysScrollPos;});
  return out;
 }
