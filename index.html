@@ -226,6 +226,7 @@ function seed(){
    customM:null,allowance:{},
    dadAllowance:{},
    studyPlan:{},
+   finalGoals:[],
    archive:{
      zipName:'tutto-20261227T140322Z-1-001.zip',
      driveUrl:'',
@@ -249,6 +250,7 @@ try{
     if(!S.allowance||typeof S.allowance!=='object')S.allowance={};
     if(!S.dadAllowance||typeof S.dadAllowance!=='object')S.dadAllowance={};
     if(!S.studyPlan||typeof S.studyPlan!=='object')S.studyPlan={};
+    if(!Array.isArray(S.finalGoals))S.finalGoals=[];
     if(!S.archive||typeof S.archive!=='object')S.archive={zipName:'tutto-20261227T140322Z-1-001.zip',driveUrl:'',docs:DEFAULT_DOCS.map(x=>({...x}))};
     if(!Array.isArray(S.archive.docs))S.archive.docs=DEFAULT_DOCS.map(x=>({...x}));
     if(typeof S.start!=='number'||Number.isNaN(S.start))S.start=1480;
@@ -286,7 +288,9 @@ let daysScrollPos=0;
 let editingDayIdx=null;
 let editingWIdx=null;
 let editingMIdx=null;
+let editingFgIdx=null;
 let addingDepCode=null;
+let showFinalGoals=false;
 
 function showToast(msg){
   const t=$('toast');if(!t)return;t.textContent=msg;t.hidden=false;
@@ -521,8 +525,67 @@ function abitudini(){
  const m=M[mi],st=calcMonthStats(mi),[y,mm]=m.k.split('-').map(Number),last=new Date(y,mm,0).getDate(),first=mi===0?7:1;
  if(day<first||day>last)day=first;
  const curDow=dowOf(y,mm,day);
- const sel=field('select','Mese Abitudini',{className:'wide'},M.map((x,i)=>[i,x.n]));
- sel.value=mi;sel.onchange=()=>{mi=+sel.value;day=mi===0?7:1;daysScrollPos=0;editingDayIdx=null;editingWIdx=null;editingMIdx=null;addingDepCode=null;render()};
+ const sel=field('select','Mese Abitudini',{className:'wide'},[...M.map((x,i)=>[i,x.n]),['final','Obiettivi Finali (dopo Settembre 2027)']]);
+ sel.value=showFinalGoals?'final':mi;
+ sel.onchange=()=>{
+   if(sel.value==='final'){showFinalGoals=true;editingFgIdx=null;render();return;}
+   showFinalGoals=false;
+   mi=+sel.value;day=mi===0?7:1;daysScrollPos=0;editingDayIdx=null;editingWIdx=null;editingMIdx=null;editingFgIdx=null;addingDepCode=null;render();
+ };
+ if(!Array.isArray(S.finalGoals))S.finalGoals=[];
+ const fgForm=el('form',{className:'full'});
+ const fgDep=field('select','Settore obiettivo finale',{className:'full'},Object.entries(DEP).map(([c,n])=>[c,n]));
+ const fgTxt=field('input','Nuovo obiettivo finale',{placeholder:'Es. Media ≥ 8 consolidata, Patente B conseguita, 1.500 € da parte...',className:'full'});
+ fgForm.append(fgDep,fgTxt,el('button',{type:'submit',className:'go full'},'+ Aggiungi obiettivo finale'));
+ fgForm.onsubmit=e=>{
+   e.preventDefault();
+   const txt=fgTxt.value.trim();if(!txt)return;
+   S.finalGoals.push({id:Date.now(),dep:fgDep.value,t:txt});
+   save();render();
+ };
+ if(showFinalGoals){
+   const fgDeps=Object.entries(DEP).map(([code,name])=>{
+     const items=S.finalGoals.map((fg,idx)=>({fg,idx})).filter(o=>o.fg.dep===code);
+     const doneCount=items.filter(o=>!!S.t['fg.'+o.fg.id]).length;
+     const pct=items.length?Math.round(doneCount/items.length*100):0;
+     const rows=items.map(({fg,idx})=>{
+       if(editingFgIdx===idx){
+         const ef=el('form',{className:'full',style:'padding:8px 0;border-bottom:1px solid var(--line)'});
+         const depSel=field('select','Settore',{className:'full'},Object.entries(DEP).map(([c,n])=>[c,n]));
+         depSel.value=fg.dep;
+         const inp=field('input','Modifica obiettivo finale',{value:fg.t,className:'full'});
+         const saveB=el('button',{type:'submit',className:'go',textContent:'Salva'});
+         const cancelB=el('button',{type:'button',textContent:'Annulla'});
+         cancelB.onclick=()=>{editingFgIdx=null;render()};
+         ef.append(depSel,inp,saveB,cancelB);
+         ef.onsubmit=e=>{
+           e.preventDefault();
+           const nt=inp.value.trim();if(!nt)return;
+           S.finalGoals[idx]={...fg,dep:depSel.value,t:nt};
+           editingFgIdx=null;save();render();
+         };
+         return ef;
+       }
+       const ed=el('button',{type:'button',className:'edit-btn',textContent:'Modifica'});
+       ed.onclick=()=>{editingFgIdx=idx;render()};
+       const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo finale'});
+       rm.onclick=()=>{S.finalGoals.splice(idx,1);delete S.t['fg.'+fg.id];if(editingFgIdx===idx)editingFgIdx=null;save();render()};
+       return el('div',{className:'row'},
+         el('label',{style:'display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer'},
+           tick('fg.'+fg.id),
+           el('span',{},fg.t)
+         ),
+         el('div',{className:'row-actions'},ed,rm)
+       );
+     });
+     return el('div',{className:'dep-card'+(items.length&&pct===100?' done':'')},
+       el('div',{className:'dep-head'},el('span',{className:'dep-title'},name),el('span',{className:'dep-meta'},items.length?`${doneCount}/${items.length} · ${pct}%`:'0 obiettivi')),
+       ...(items.length?[bar(pct)]:[]),
+       ...(rows.length?rows:[mut('Nessun obiettivo finale in questo settore.')])
+     );
+   });
+   return el('div',{},h2('Obiettivi Finali'),sel,mut('Traguardi da raggiungere dopo Settembre 2027 (alla fine del percorso Dicembre 2026 – Settembre 2027).'),box(fgForm),...fgDeps);
+ }
  const strip=el('div',{className:'days'});
  for(let g=first;g<=last;g++){
    const wdName=WD[dowOf(y,mm,g)];
@@ -734,7 +797,10 @@ function scuola(){
  const m=M[scuolaMonthIdx];
  const sel=field('select','Mese Scuola',{className:'wide'},M.map((x,i)=>[i,x.n]));
  sel.value=scuolaMonthIdx;sel.onchange=()=>{scuolaMonthIdx=+sel.value;render()};
- const ver=S.sc.filter(x=>x.k==='v'),vot=S.sc.filter(x=>x.k==='g'),comp=S.sc.filter(x=>x.k==='c'),pr=S.sc.filter(x=>x.k==='p');
+ const ver=S.sc.filter(x=>x.k==='v'&&(!x.d||x.d.startsWith(m.k))),
+       vot=S.sc.filter(x=>x.k==='g'),
+       comp=S.sc.filter(x=>x.k==='c'&&(!x.d||x.d.startsWith(m.k))),
+       pr=S.sc.filter(x=>x.k==='p');
 
  // Filtra i voti del mese corrente (si resettano cambiando mese)
  const votMonth=vot.filter(x=>!x.d||x.d.startsWith(m.k));
@@ -850,14 +916,32 @@ function scuola(){
    const inComp=comp.some(x=>x.d===ev.dateIso&&String(x.t||'').toLowerCase().includes(String(ev.title||'').toLowerCase()));
    return !inVer&&!inComp;
  });
+ const isCalVer=ev=>/(verifica|interrogazione|compito in classe|esame|test|prova)/i.test(ev.title||'');
+ const mergedVer=[
+   ...ver.map(x=>({d:x.d,label:x.m+' — '+x.t,fromCal:false,ref:x})),
+   ...calSchool.filter(isCalVer).map(ev=>({d:ev.dateIso,label:(ev.time?ev.time+' · ':'')+ev.title,fromCal:true}))
+ ].sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+ const mergedComp=[
+   ...comp.map(x=>({d:x.d,label:x.m+' — '+x.t,fromCal:false,ref:x})),
+   ...calSchool.filter(ev=>!isCalVer(ev)).map(ev=>({d:ev.dateIso,label:(ev.time?ev.time+' · ':'')+ev.title,fromCal:true}))
+ ].sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+
+ const methodBox=box(
+   row('07:00','Daily Briefing: controllo priorità, scadenze, verifiche e obiettivi della giornata.'),
+   row('In classe','Prendo appunti, sottolineo i punti chiave e segno subito compiti e verifiche su Google Calendar.'),
+   row('14:20','Rientro a casa e pranzo.'),
+   row('Post-pranzo','Carico i contenuti fatti quel giorno su Google Drive / NotebookLM (per avere tutto indicizzato e interrogabile).'),
+   row('Mail','Salvo eventuali nuove email scolastiche rilevanti nella cartella Drive.'),
+   row('Studio','Studio attivo sia dal libro cartaceo sia utilizzando i prompt del Tutor Gemini (prima provo io, poi correzione).')
+ );
+
  return el('div',{},h2('Scuola — '+m.n),sel,
    kpiGrid,box(dadForm),
+   h3('Il nuovo metodo di studio'),methodBox,
    h3('Piano di studio del mese ('+m.n+')'),box(...(spRows.length?spRows:[mut('Nessun piano di studio per questo mese.')]),spForm),
-   h3('Verifiche'),box(...(ver.length?ver.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessuna verifica inserita.')])),
+   h3('Verifiche ('+m.n+') — Manuali + Calendar'),box(...(mergedVer.length?mergedVer.map(x=>x.fromCal?row(itd(x.d),x.label,el('span',{className:'mut',textContent:'Calendar'})):row(itd(x.d),x.label,del(S.sc,x.ref))):[mut('Nessuna verifica per questo mese.')])),
    h3('Voti ('+m.n+')'),box(...(votMonth.length?votMonth.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun voto inserito per questo mese.')])),
-   h3('Compiti e priorità'),box(...(comp.length?comp.map(x=>row(itd(x.d),x.m+' — '+x.t,del(S.sc,x))):[mut('Nessun compito inserito.')])),
-   h3('Da Calendar (scuola)'),
-   box(...(calSchool.length?calSchool.map(ev=>row(itd(ev.dateIso),(ev.time?ev.time+' · ':'')+ev.title,el('span',{className:'mut',textContent:'Calendar'}))):[mut('Nessun evento scolastico sincronizzato da Calendar per questo mese.')])),
+   h3('Compiti e priorità ('+m.n+') — Manuali + Calendar'),box(...(mergedComp.length?mergedComp.map(x=>x.fromCal?row(itd(x.d),x.label,el('span',{className:'mut',textContent:'Calendar'})):row(itd(x.d),x.label,del(S.sc,x.ref))):[mut('Nessun compito per questo mese.')])),
    h3('Prompt Tutor AI'),box(...(pr.length?pr.map(x=>row(x.m,x.t,del(S.sc,x))):[mut('Nessun prompt inserito.')])),
    h3('Aggiungi'),box(f),...extra,h2('Archivio Conoscenza'),driveBox);
 }
@@ -1041,6 +1125,13 @@ function automazioni(){
  const urlInp=field('input','URL Web App Apps Script',{type:'url',value:S.autoUrl||'',placeholder:'https://script.google.com/macros/s/.../exec',className:'full'});
  const saveBtn=el('button',{type:'button',className:'go',textContent:'Salva URL & Aggiorna'});
  const syncBtn=el('button',{type:'button',textContent:'Sincronizza ora'});
+ const autoList=box(
+   row('Daily Briefing','Ogni mattina alle 07:00 — riepilogo obiettivi di oggi, saldo e scadenze vicine.'),
+   row('Sync Web App ↔ Sheets','Automatico (debounce 2,5 s) + pulsante manuale "Sincronizza ora" verso DB_PERCORSO_2027.'),
+   row('Google Calendar → App','Importa verifiche, interrogazioni ed eventi scolastici senza duplicati in Agenda e Scuola.'),
+   row('Mail → Drive','Smistamento delle nuove email scolastiche rilevanti in Google Drive / coda di conferma.'),
+   row('Controllo file pendenti','Elenco dei file scolastici in attesa di conferma e log delle ultime esecuzioni.')
+ );
  const statusBox=el('div',{id:'autoStatus'},mut('Premi "Salva URL & Aggiorna" per leggere stato ed errori dal tuo DB_PERCORSO_2027.'));
  const loadStatus=async()=>{
    const u=(S.autoUrl||'').trim();
@@ -1066,7 +1157,7 @@ function automazioni(){
  saveBtn.onclick=()=>{S.autoUrl=urlInp.value.trim();save();loadStatus()};
  syncBtn.onclick=()=>syncToSheet(false);
  if(S.autoUrl)loadStatus();
- return el('div',{},h2('Centro di controllo Automazioni'),box(el('div',{className:'row',style:'flex-direction:column;align-items:stretch;gap:8px'},urlInp,el('div',{className:'row-actions'},saveBtn,syncBtn))),statusBox);
+ return el('div',{},h2('Centro di controllo Automazioni'),box(el('div',{className:'row',style:'flex-direction:column;align-items:stretch;gap:8px'},urlInp,el('div',{className:'row-actions'},saveBtn,syncBtn))),h3('Automazioni create'),autoList,statusBox);
 }
 
 function render(){
@@ -1110,6 +1201,7 @@ $('file').onchange=e=>{
      allowance:raw.allowance&&typeof raw.allowance==='object'?raw.allowance:{},
      dadAllowance:raw.dadAllowance&&typeof raw.dadAllowance==='object'?raw.dadAllowance:{},
      studyPlan:raw.studyPlan&&typeof raw.studyPlan==='object'?raw.studyPlan:{},
+     finalGoals:Array.isArray(raw.finalGoals)?raw.finalGoals:[],
      archive:raw.archive&&typeof raw.archive==='object'?Object.assign(base.archive,raw.archive):base.archive,
      autoUrl:raw.autoUrl||''
    };
