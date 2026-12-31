@@ -1147,17 +1147,40 @@ async function syncToSheet(silent=true){
   const totOggi=obiettiviList.length;
   const doneOggi=mObj?obiettiviList.filter(x=>S.t[mObj.k+'.d'+x.i+'.'+g]).length:0;
   const obiettiviOggi=obiettiviList.map(x=>(S.t[mObj.k+'.d'+x.i+'.'+g]?'[x] ':'[ ] ')+x.t).join('\n');
-  const verifiche=S.sc.filter(x=>x.k==='v').map(x=>itd(x.d)+' '+x.m+' — '+x.t);
+  const verifiche=S.sc.filter(x=>x.k==='v').map(x=>itd(x.d)+' '+x.m+' — '+x.t).join(' | ');
+  S.updatedAt=now.toISOString();
   try{
-    await fetch(u,{
+    const res=await fetch(u,{
       method:'POST',
-      mode:'no-cors',
       headers:{'Content-Type':'text/plain'},
-      body:JSON.stringify({saldo,doneOggi,totOggi,verifiche,obiettiviOggi,ts:now.toISOString()})
+      body:JSON.stringify({mode:'SYNC_FULL',state:S,saldo,doneOggi,totOggi,verifiche,obiettiviOggi,ts:now.toISOString()})
     });
-    if(!silent)showToast('Stato sincronizzato con Apps Script');
+    const data=await res.json();
+    if(data.ok&&!silent)showToast('Stato sincronizzato sul cloud');
   }catch(err){
     if(!silent)showToast('Errore sync: '+err.message);
+  }
+}
+
+async function pullFromCloud(silent=true){
+  const u=(S.autoUrl||'').trim();
+  if(!u)return;
+  try{
+    const res=await fetch(u);
+    const data=await res.json();
+    if(!data.ok||!data.appState)return;
+    const remote=data.appState;
+    if(remote.updatedAt&&(!S.updatedAt||remote.updatedAt>S.updatedAt)){
+      S=Object.assign({},S,remote);
+      if(Array.isArray(S.customM)&&S.customM.length===M.length){
+        for(let i=0;i<M.length;i++){M[i].d=S.customM[i].d;M[i].w=S.customM[i].w;M[i].m=S.customM[i].m;}
+      }
+      localStorage.setItem(KEY,JSON.stringify(S));
+      render();
+      if(!silent)showToast('Dati aggiornati dal cloud');
+    }
+  }catch(err){
+    if(!silent)showToast('Errore lettura cloud: '+err.message);
   }
 }
 
@@ -1291,6 +1314,7 @@ $('file').onchange=e=>{
  r.readAsText(f);
 };
 render();
+pullFromCloud(true);
 </script>
 </body>
 </html>
