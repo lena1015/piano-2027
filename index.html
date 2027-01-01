@@ -775,17 +775,33 @@ function abitudini(){
      const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo'});
      rm.onclick=()=>{m.w.splice(idx,1);if(editingWIdx===idx)editingWIdx=null;save();render()};
      const skKey=m.k+'.w'+idx;
-     const curSk=(S.wSkills&&S.wSkills[skKey])||'';
-     const skOpts=curSk&&!PERSONAL_SKILLS.some(([v])=>v===curSk)?[...PERSONAL_SKILLS,[curSk,curSk]]:PERSONAL_SKILLS;
-     const skSel=field('select','Skill utile',{style:'width:185px;max-width:100%;padding:6px 8px;font-size:12px;flex:none'},skOpts);
-     skSel.value=curSk;
+     const rawSk=S.wSkills&&S.wSkills[skKey];
+     const curList=Array.isArray(rawSk)?rawSk:(rawSk?[rawSk]:[]);
+     const skillTags=curList.map(sv=>{
+       const found=PERSONAL_SKILLS.find(([v])=>v===sv);
+       const lbl=found?found[0]:sv;
+       const xBtn=el('button',{type:'button',textContent:'×',style:'border:0;background:transparent;padding:0 0 0 4px;font-size:12px;line-height:1;color:inherit;cursor:pointer'});
+       xBtn.onclick=()=>{
+         if(!S.wSkills||typeof S.wSkills!=='object')S.wSkills={};
+         const next=curList.filter(item=>item!==sv);
+         if(next.length)S.wSkills[skKey]=next;else delete S.wSkills[skKey];
+         save();render();
+       };
+       return el('span',{style:'display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:600;padding:2px 6px;border-radius:999px;background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)'},lbl,xBtn);
+     });
+     const availOpts=[['','+ Skill'],...PERSONAL_SKILLS.filter(([v])=>v&&!curList.includes(v))];
+     const skSel=field('select','Aggiungi skill utile',{style:'width:110px;max-width:100%;padding:2px 6px;font-size:10.5px;border-radius:999px;flex:none;background:var(--bg)'},availOpts);
+     skSel.value='';
      skSel.onchange=()=>{
+       const v=skSel.value;if(!v)return;
        if(!S.wSkills||typeof S.wSkills!=='object')S.wSkills={};
-       const v=skSel.value;
-       if(v)S.wSkills[skKey]=v;else delete S.wSkills[skKey];
-       save();
+       const next=Array.from(new Set([...curList,v]));
+       S.wSkills[skKey]=next;
+       save();render();
      };
-     return el('div',{className:'row',style:'flex-wrap:wrap'},el('span',{},txt),skSel,el('div',{className:'wk'},...wks.map(q=>el('label',{title:mWeeks[q-1]||''},tick(m.k+'.w'+idx+'.'+q),'S'+q,mWeeks[q-1]?el('span',{style:'font-size:9px;opacity:.8;white-space:nowrap'},mWeeks[q-1]):''))),el('div',{className:'row-actions'},ed,rm));
+     const skWrap=el('div',{style:'display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px'},...skillTags,skSel);
+     const txtCol=el('div',{style:'flex:1;min-width:180px'},el('div',{style:'font-size:14px;line-height:1.35'},txt),skWrap);
+     return el('div',{className:'row',style:'align-items:flex-start;gap:8px'},txtCol,el('div',{className:'wk'},...wks.map(q=>el('label',{title:mWeeks[q-1]||''},tick(m.k+'.w'+idx+'.'+q),'S'+q,mWeeks[q-1]?el('span',{style:'font-size:9px;opacity:.8;white-space:nowrap'},mWeeks[q-1]):''))),el('div',{className:'row-actions'},ed,rm));
    });
    const mRows=m.m.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code).map(([_,txt,idx])=>{
      if(editingMIdx===idx){
