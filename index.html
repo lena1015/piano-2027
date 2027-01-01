@@ -137,17 +137,19 @@ function colorOfEvent(ev){
 }
 const PERSONAL_SKILLS=[
   ['','— Nessuna skill —'],
-  ['simulatore-di-interrogazioni','simulatore-di-interrogazioni (Scuola)'],
-  ['sintetizzatore-interdisciplinare','sintetizzatore-interdisciplinare (Scuola)'],
-  ['cacciatore-di-errori','cacciatore-di-errori (Patente / B2 / TOLC / Mate)'],
-  ['correttore-writing-b2','correttore-writing-b2 (Inglese B2)'],
+  ['sintesi-audio-strutturata','sintesi-audio-strutturata (Audio → Sintesi)'],
+  ['formula-7-piu-3','formula-7-piu-3 (Studio attivo 7+3)'],
+  ['decodifica-lessico-e-fact-check','decodifica-lessico-e-fact-check (Lessico & Fact-check)'],
+  ['allenatore-reading-use-b2','allenatore-reading-use-b2 (Reading & Use B2)'],
+  ['correttore-writing-b2','correttore-writing-b2 (Writing B2)'],
   ['sparring-partner-b2','sparring-partner-b2 (Speaking B2)'],
-  ['active-recall-libri','active-recall-libri (Libri)'],
-  ['traduttore-di-libri-in-azione','traduttore-di-libri-in-azione (Libri → Azione)'],
   ['auditor-totale-2027','auditor-totale-2027 (Audit mensile)'],
   ['generatore-vinted','generatore-vinted (Vendite)'],
-  ['generate-fresh-ideas','generate-fresh-ideas (Idee)'],
-  ['match-my-writing-style','match-my-writing-style (Scrittura)']
+  ['active-recall-libri','active-recall-libri (Ripasso libri)'],
+  ['traduttore-di-libri-in-azione','traduttore-di-libri-in-azione (Libri → Azione)'],
+  ['sintetizzatore-interdisciplinare','sintetizzatore-interdisciplinare (Collegamenti)'],
+  ['simulatore-di-interrogazioni','simulatore-di-interrogazioni (Interrogazioni)'],
+  ['cacciatore-di-errori','cacciatore-di-errori (Patente / B2 / TOLC / Mate)']
 ];
 const Z='Zero telefono primi 15 min al risveglio';
 const AIW=['Formula 7+3 per 5 giorni: 7 min di prova, 3 righe di appunti','Libreria prompt: salvare o migliorare 1 prompt','AI tutor: 1 interrogazione simulata (scuola, B2 o TOLC)',"Controllare 1 risposta dell'AI su libro o fonte affidabile"];
@@ -1196,7 +1198,7 @@ async function syncToSheet(silent=true){
       method:'POST',
       mode:'no-cors',
       headers:{'Content-Type':'text/plain'},
-    body:JSON.stringify({mode:'SYNC_FULL',state:S,saldo,doneOggi,totOggi,verifiche:verifiche.join(' | '),obiettiviOggi,ts:now.toISOString()})
+      body:JSON.stringify({saldo,doneOggi,totOggi,verifiche,obiettiviOggi,ts:now.toISOString()})
     });
     if(!silent)showToast('Stato sincronizzato con Apps Script');
   }catch(err){
@@ -1218,13 +1220,6 @@ function automazioni(){
      const data=await res.json();
      if(!data.ok)throw new Error(data.error||'Errore risposta');
      S.calEvents=Array.isArray(data.calendarEvents)?data.calendarEvents:[];
-const remoteState = data.appState;
-if (remoteState && typeof remoteState === 'object') {
-  Object.assign(S, remoteState);
-  S.autoUrl = u;
-  S.calEvents = Array.isArray(data.calendarEvents) ? data.calendarEvents : [];
-  if (typeof save === 'function') save();
-}
      const pendBox=data.pending?box(
        el('div',{style:'font-weight:700;padding:8px 0'},'In attesa di conferma ('+data.pending+')'),
        ...data.pendingList.map(x=>row(x.cat,x.title+' ('+x.origin+')'))
