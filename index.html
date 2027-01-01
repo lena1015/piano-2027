@@ -135,6 +135,20 @@ function colorOfEvent(ev){
   if(ev.isSchool)return CAL_COLORS['Scuola'];
   return 'var(--acc)';
 }
+const PERSONAL_SKILLS=[
+  ['','— Nessuna skill —'],
+  ['simulatore-di-interrogazioni','simulatore-di-interrogazioni (Scuola)'],
+  ['sintetizzatore-interdisciplinare','sintetizzatore-interdisciplinare (Scuola)'],
+  ['cacciatore-di-errori','cacciatore-di-errori (Patente / B2 / TOLC / Mate)'],
+  ['correttore-writing-b2','correttore-writing-b2 (Inglese B2)'],
+  ['sparring-partner-b2','sparring-partner-b2 (Speaking B2)'],
+  ['active-recall-libri','active-recall-libri (Libri)'],
+  ['traduttore-di-libri-in-azione','traduttore-di-libri-in-azione (Libri → Azione)'],
+  ['auditor-totale-2027','auditor-totale-2027 (Audit mensile)'],
+  ['generatore-vinted','generatore-vinted (Vendite)'],
+  ['generate-fresh-ideas','generate-fresh-ideas (Idee)'],
+  ['match-my-writing-style','match-my-writing-style (Scrittura)']
+];
 const Z='Zero telefono primi 15 min al risveglio';
 const AIW=['Formula 7+3 per 5 giorni: 7 min di prova, 3 righe di appunti','Libreria prompt: salvare o migliorare 1 prompt','AI tutor: 1 interrogazione simulata (scuola, B2 o TOLC)',"Controllare 1 risposta dell'AI su libro o fonte affidabile"];
 const SW=['Aggiornare registro verifiche, voti e compiti (domenica)','Ripassare gli argomenti segnati prima di ogni verifica'];
@@ -242,6 +256,7 @@ function seed(){
    dadAllowance:{},
    studyPlan:{},
    finalGoals:[],
+   wSkills:{},
    archive:{
      zipName:'tutto-20261227T140322Z-1-001.zip',
      driveUrl:'',
@@ -266,6 +281,7 @@ try{
     if(!S.dadAllowance||typeof S.dadAllowance!=='object')S.dadAllowance={};
     if(!S.studyPlan||typeof S.studyPlan!=='object')S.studyPlan={};
     if(!Array.isArray(S.finalGoals))S.finalGoals=[];
+    if(!S.wSkills||typeof S.wSkills!=='object')S.wSkills={};
     if(!S.archive||typeof S.archive!=='object')S.archive={zipName:'tutto-20261227T140322Z-1-001.zip',driveUrl:'',docs:DEFAULT_DOCS.map(x=>({...x}))};
     if(!Array.isArray(S.archive.docs))S.archive.docs=DEFAULT_DOCS.map(x=>({...x}));
     if(typeof S.start!=='number'||Number.isNaN(S.start))S.start=1480;
@@ -758,7 +774,18 @@ function abitudini(){
      ed.onclick=()=>{editingWIdx=idx;editingMIdx=null;render()};
      const rm=el('button',{type:'button',className:'del',textContent:'×',title:'Elimina obiettivo'});
      rm.onclick=()=>{m.w.splice(idx,1);if(editingWIdx===idx)editingWIdx=null;save();render()};
-     return el('div',{className:'row'},el('span',{},txt),el('div',{className:'wk'},...wks.map(q=>el('label',{title:mWeeks[q-1]||''},tick(m.k+'.w'+idx+'.'+q),'S'+q,mWeeks[q-1]?el('span',{style:'font-size:9px;opacity:.8;white-space:nowrap'},mWeeks[q-1]):''))),el('div',{className:'row-actions'},ed,rm));
+     const skKey=m.k+'.w'+idx;
+     const curSk=(S.wSkills&&S.wSkills[skKey])||'';
+     const skOpts=curSk&&!PERSONAL_SKILLS.some(([v])=>v===curSk)?[...PERSONAL_SKILLS,[curSk,curSk]]:PERSONAL_SKILLS;
+     const skSel=field('select','Skill utile',{style:'width:185px;max-width:100%;padding:6px 8px;font-size:12px;flex:none'},skOpts);
+     skSel.value=curSk;
+     skSel.onchange=()=>{
+       if(!S.wSkills||typeof S.wSkills!=='object')S.wSkills={};
+       const v=skSel.value;
+       if(v)S.wSkills[skKey]=v;else delete S.wSkills[skKey];
+       save();
+     };
+     return el('div',{className:'row',style:'flex-wrap:wrap'},el('span',{},txt),skSel,el('div',{className:'wk'},...wks.map(q=>el('label',{title:mWeeks[q-1]||''},tick(m.k+'.w'+idx+'.'+q),'S'+q,mWeeks[q-1]?el('span',{style:'font-size:9px;opacity:.8;white-space:nowrap'},mWeeks[q-1]):''))),el('div',{className:'row-actions'},ed,rm));
    });
    const mRows=m.m.map((x,i)=>[x[0],x[1],i]).filter(x=>x[0]===code).map(([_,txt,idx])=>{
      if(editingMIdx===idx){
@@ -1249,6 +1276,7 @@ $('file').onchange=e=>{
      dadAllowance:raw.dadAllowance&&typeof raw.dadAllowance==='object'?raw.dadAllowance:{},
      studyPlan:raw.studyPlan&&typeof raw.studyPlan==='object'?raw.studyPlan:{},
      finalGoals:Array.isArray(raw.finalGoals)?raw.finalGoals:[],
+     wSkills:raw.wSkills&&typeof raw.wSkills==='object'?raw.wSkills:{},
      archive:raw.archive&&typeof raw.archive==='object'?Object.assign(base.archive,raw.archive):base.archive,
      autoUrl:raw.autoUrl||''
    };
