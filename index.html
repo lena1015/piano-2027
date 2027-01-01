@@ -1218,7 +1218,7 @@ function automazioni(){
      const data=await res.json();
      if(!data.ok)throw new Error(data.error||'Errore risposta');
      S.calEvents=Array.isArray(data.calendarEvents)?data.calendarEvents:[];
-     const remoteState = data.fullState || data.state;
+const remoteState = data.appState;
 if (remoteState && typeof remoteState === 'object') {
   Object.assign(S, remoteState);
   S.autoUrl = u;
