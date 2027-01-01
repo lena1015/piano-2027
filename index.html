@@ -1196,7 +1196,7 @@ async function syncToSheet(silent=true){
       method:'POST',
       mode:'no-cors',
       headers:{'Content-Type':'text/plain'},
-      body:JSON.stringify({saldo,doneOggi,totOggi,verifiche,obiettiviOggi,ts:now.toISOString()})
+    body:JSON.stringify({mode:'SYNC_FULL',state:S,saldo,doneOggi,totOggi,verifiche:verifiche.join(' | '),obiettiviOggi,ts:now.toISOString()})
     });
     if(!silent)showToast('Stato sincronizzato con Apps Script');
   }catch(err){
